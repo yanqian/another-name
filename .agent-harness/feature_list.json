@@ -68,9 +68,9 @@
         "Application services orchestrate domain and repository boundaries so Route Handlers or Server Actions contain no duplicated privacy, nearby-distance, or persistence rules.",
         "Integration and contract tests cover valid and invalid requests, empty results, Unicode content, duplicate coordinates, public-field allowlists, and deterministic error responses."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P0",
       "depends_on": [

@@ -15,3 +15,5 @@ The integration suite expects `DATABASE_URL` and an up-to-date local database; r
 Browser layers will be added by their owning features. Tests must not depend on live map tiles or default Harness examples.
 
 Location tests inject deterministic random sources. They verify annular bounds and area distribution without statistical flakiness, then exercise the 300-metre nearby boundary and the persisted public-point round trip against PostgreSQL.
+
+Application contract tests use repository fakes to exercise empty and failure behavior. Route Handler integration tests use the project PostgreSQL service and native `Request`/`Response` objects so status codes, strict input, stable URLs, and public-field allowlists are verified without starting a second web server.

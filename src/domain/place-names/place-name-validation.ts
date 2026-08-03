@@ -63,7 +63,7 @@ export const createPlaceNameSchema = z.object({
   displayLatitude: z.number().finite().min(-90).max(90),
   displayLongitude: z.number().finite().min(-180).max(180),
   locationPrecision: z.enum(LOCATION_PRECISIONS),
-});
+}).strict();
 
 export type ValidatedCreatePlaceNameInput = z.output<
   typeof createPlaceNameSchema

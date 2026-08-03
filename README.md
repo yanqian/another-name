@@ -52,6 +52,9 @@ The development app defaults to `http://localhost:3000`. The recovery smoke test
 - `prisma/`: schema and migrations.
 - `tests/`: project-owned verification.
 
+The JSON interface contract for creation, viewport labels, detail, Random, and
+nearby reads is documented in `docs/api.md`.
+
 Do not implement the product inside `.agent-harness/examples/`; those files only verify the Harness itself.
 
 The `PlaceName` model stores only public display coordinates. It intentionally has
