@@ -21,3 +21,5 @@ Application contract tests use repository fakes to exercise empty and failure be
 Map tests use the exported network-free `TEST_MAP_STYLE` and pure display grouping/GeoJSON helpers. Browser visual checks may use the configured local prototype style, but automated correctness does not depend on live tile availability.
 
 Placement tests verify the public-only payload boundary independently of React, including deterministic Approximate transformation, Exact identity, Unicode fields, and omission of blank optionals. jsdom React interaction tests exercise both precision modes, request serialization, successful publication callbacks, server-error content preservation, and retry; source contracts additionally cover deliberate entry and privacy copy.
+
+Detail-page tests render the React reading surface with Unicode and optional/empty variants, verify equal nearby links and the exact heading, and exercise both native-share and clipboard/error paths. Source contracts cover stable server loading, not-found/error boundaries, public-only map context, responsive layout, and keyboard focus treatment.

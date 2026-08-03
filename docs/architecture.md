@@ -19,3 +19,5 @@ F004 Route Handlers parse transport details and delegate immediately to `PlaceNa
 F005 keeps MapLibre inside `src/components/map`. Community labels are one GeoJSON source rendered by circle and symbol layers. Exact co-located coordinates become one multiline display group with an equal semantic name list; all other density handling uses stable spatial sort keys and MapLibre collision, never engagement data.
 
 F006 coordinates placement from the map while keeping the privacy transformation in a pure browser-safe helper. The transient crosshair centre is passed to `buildPlaceNamePayload`; Approximate replaces it with the generated public point before JSON serialization, while Exact retains the confirmed public point. The server remains the authoritative validator and publisher.
+
+F007 renders stable place pages as Server Components calling the existing application composition root, avoiding a redundant loopback HTTP request. The reading view accepts only public detail/nearby contracts; its compact MapLibre context receives only the stored public point. Sharing remains a user-initiated client island with native-share capability detection and clipboard fallback.

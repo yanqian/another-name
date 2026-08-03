@@ -130,9 +130,9 @@
         "Nearby entries are displayed as equal peers without numbers, popularity, duplicate terminology, a winning name, or creator identity.",
         "Not-found, loading, error, keyboard/focus, responsive, Unicode rendering, and share-fallback behavior have automated page or browser coverage."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P1",
       "depends_on": [

@@ -328,3 +328,23 @@ Required capabilities: The F003 browser-safe public-location function, F004 POST
 Implementation paths: `src/components/map/PlaceNameMap.tsx` for map-mode coordination; a project-owned creation component and pure payload helper under `src/components/place-names/`; `src/app/globals.css` for restrained responsive form/crosshair states; focused unit/source-contract tests under `tests/unit/`; and architecture/testing documentation.
 
 Verification surface: Unit tests proving Approximate default payloads contain only the shifted public point, Exact identity, optional omission, Unicode preservation, and deterministic randomness; component/source checks for explicit entry, centred selection, warning copy, no-edit preview, accessible errors, double-submit prevention, retry and success integration; local desktop and 390px browser journeys for both precision modes and failure preservation; API integration inherited from F004; lint, type checking, production build, full root `./init.sh`, `git diff --check`, and separate cold-start Evaluator Agent evidence.
+
+## 18. F007 Normalized Requirement
+
+Goal: Give every published community name a stable, quiet reading page that treats it as the artwork, makes the local URL shareable, and offers nearby names as equal peers.
+
+Scope included: A server-rendered `/place/[id]` route; name-first English-first presentation; optional Unicode story and memory date; creation date and precision wording; compact MapLibre context using only the public point; up to eight nearby public-coordinate results under the exact heading “Other names around here”; an empty-nearby state; Web Share with clipboard fallback; loading, not-found, unexpected-error, keyboard/focus, and responsive states; durable component tests.
+
+Scope excluded: Editing, deletion, creator profiles, comments, popularity, ranking, directions, reverse geocoding, private coordinates, full Explore behavior, moderation, social previews, remote sharing guarantees, and F008–F009 behavior.
+
+Core flows: A visitor follows or refreshes a stable detail URL; the server loads the public detail and nearby peers. The full name and optional story appear before metadata and a compact public-point map. The visitor follows an equal nearby-name link, invokes native sharing when available, or copies the current locally running URL when it is not. Missing IDs show a quiet not-found page, server failures show a retry boundary, and a place with no nearby results explicitly says the area is quiet.
+
+Constraints: Only F004 public contracts may reach rendering; Approximate pages use the stored shifted point unchanged; heading text is exactly “Other names around here”; nearby results have no numbers, popularity, duplicate/canonical/winner language, distance ranking UI, or creator identity; all stable links use `/place/[id]`; dates render deterministically in English; map attribution remains visible; sharing is initiated by the user; clipboard status is announced accessibly; layout supports narrow mobile widths and visible keyboard focus.
+
+Ambiguities or assumptions: Server components may call the existing application composition root directly rather than loop through local HTTP; nearby application ordering remains neutral distance/ID order but the UI does not label it as a rank; local clipboard sharing is useful even though recipients need access to the same host; Web Share cancellation is silent; a compact non-interactive MapLibre map provides enough geographic context without duplicating the main browsing experience.
+
+Required capabilities: Next.js dynamic Server Components and not-found/error boundaries, the F004 detail/nearby application interfaces, MapLibre GL JS, browser Web Share and Clipboard APIs with capability detection, jsdom React interaction tests, and the existing PostgreSQL recovery environment.
+
+Implementation paths: `src/app/place/[id]/` for page/loading/error/not-found behavior; `src/components/place-names/` for the reading view and share control; `src/components/map/` for public-point map context; `src/app/globals.css` for responsive artwork styling; component/source tests under `tests/`; and architecture/testing documentation.
+
+Verification surface: Component runtime tests for Unicode, optional and absent story/date, exact heading, equal nearby links, empty nearby state, native share, clipboard fallback, and share error status; page/source tests for server loading, stable refresh path, not-found and error boundaries, public-only map inputs, focus and responsive styles; production route build inspection; local desktop/mobile browser checks; lint, type checking, full tests, root `./init.sh`, `git diff --check`, and separate cold-start Evaluator Agent evidence.
