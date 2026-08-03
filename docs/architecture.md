@@ -17,3 +17,5 @@ F003 keeps the transient selected point inside a browser-safe pure function and 
 F004 Route Handlers parse transport details and delegate immediately to `PlaceNameApplication`. The application owns Zod validation, repository orchestration, F003 delegation, error conversion, and explicit public response projections. `place-name-composition.ts` is the only production composition root connecting those services to Prisma.
 
 F005 keeps MapLibre inside `src/components/map`. Community labels are one GeoJSON source rendered by circle and symbol layers. Exact co-located coordinates become one multiline display group with an equal semantic name list; all other density handling uses stable spatial sort keys and MapLibre collision, never engagement data.
+
+F006 coordinates placement from the map while keeping the privacy transformation in a pure browser-safe helper. The transient crosshair centre is passed to `buildPlaceNamePayload`; Approximate replaces it with the generated public point before JSON serialization, while Exact retains the confirmed public point. The server remains the authoritative validator and publisher.

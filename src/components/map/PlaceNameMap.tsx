@@ -17,6 +17,8 @@ import {
   toPlaceNameGeoJson,
   type PlaceNameDisplayGroup,
 } from "@/components/map/place-name-display";
+import { PlaceNamePlacement } from "@/components/place-names/PlaceNamePlacement";
+import type { Coordinate } from "@/domain/locations/public-location";
 
 const SOURCE_ID = "community-place-names";
 const POINT_LAYER_ID = "community-place-name-points";
@@ -43,6 +45,11 @@ export function PlaceNameMap() {
   >([]);
   const [statementVisible, setStatementVisible] = useState(true);
   const [retry, setRetry] = useState(0);
+  const [placing, setPlacing] = useState(false);
+  const [selectedPoint, setSelectedPoint] = useState<Coordinate>({
+    latitude: SINGAPORE[1],
+    longitude: SINGAPORE[0],
+  });
 
   const updateProjectedGroups = useCallback(() => {
     const map = mapRef.current;
@@ -164,6 +171,10 @@ export function PlaceNameMap() {
     map.on("load", () => window.clearTimeout(styleFallback));
     map.on("moveend", loadViewport);
     map.on("move", updateProjectedGroups);
+    map.on("move", () => {
+      const center = map.getCenter();
+      setSelectedPoint({ latitude: center.lat, longitude: center.lng });
+    });
     for (const layerId of LABEL_LAYER_IDS) {
       map.on("click", layerId, (event: MapLayerMouseEvent) => {
         const key = event.features?.[0]?.properties?.key as string | undefined;
@@ -190,6 +201,12 @@ export function PlaceNameMap() {
   }, [loadViewport, retry]);
 
   const visibleNames = useMemo(() => groups.flatMap((group) => group.names), [groups]);
+
+  const beginPlacement = () => {
+    setStatementVisible(false);
+    setSelected(null);
+    setPlacing(true);
+  };
 
   return (
     <main className="map-artwork">
@@ -221,8 +238,37 @@ export function PlaceNameMap() {
 
       <header className="artwork-header">
         <p className="artwork-title">Another Name</p>
-        <Link href="/explore">Explore as text</Link>
+        <nav>
+          <button type="button" onClick={beginPlacement}>Give a place another name</button>
+          <Link href="/explore">Explore as text</Link>
+        </nav>
       </header>
+
+      {placing && <div className="placement-crosshair" aria-hidden="true"><span /></div>}
+
+      {placing && (
+        <PlaceNamePlacement
+          selectedPoint={selectedPoint}
+          onCancel={() => setPlacing(false)}
+          onPlaced={(item) => {
+            const label: PublicPlaceNameLabel = {
+              id: item.id,
+              name: item.name.trim(),
+              displayLatitude: item.displayLatitude,
+              displayLongitude: item.displayLongitude,
+              locationPrecision: item.locationPrecision,
+              detailUrl: item.detailUrl,
+            };
+            const nextGroups = groupPlaceNameLabels([
+              ...groupsRef.current.flatMap((group) => group.names),
+              label,
+            ]);
+            updateSource(nextGroups);
+            setSelected(nextGroups.find((group) => group.names.some(({ id }) => id === item.id)) ?? null);
+            setPlacing(false);
+          }}
+        />
+      )}
 
       {statementVisible && (
         <section className="artwork-statement" aria-label="About this artwork">

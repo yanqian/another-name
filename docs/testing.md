@@ -19,3 +19,5 @@ Location tests inject deterministic random sources. They verify annular bounds a
 Application contract tests use repository fakes to exercise empty and failure behavior. Route Handler integration tests use the project PostgreSQL service and native `Request`/`Response` objects so status codes, strict input, stable URLs, and public-field allowlists are verified without starting a second web server.
 
 Map tests use the exported network-free `TEST_MAP_STYLE` and pure display grouping/GeoJSON helpers. Browser visual checks may use the configured local prototype style, but automated correctness does not depend on live tile availability.
+
+Placement tests verify the public-only payload boundary independently of React, including deterministic Approximate transformation, Exact identity, Unicode fields, and omission of blank optionals. jsdom React interaction tests exercise both precision modes, request serialization, successful publication callbacks, server-error content preservation, and retry; source contracts additionally cover deliberate entry and privacy copy.

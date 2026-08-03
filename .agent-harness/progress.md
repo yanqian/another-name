@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 through F005 are complete and independently accepted. The English-first MapLibre surface renders published names as the primary map layer, provides equal co-located-name treatment and semantic text access, and includes deterministic slow-style fallback plus responsive collision handling. Its accepted cold evaluation is durable in `runs/20260803T070951Z-F005-evaluation.md`.
+F001 through F006 are complete and independently accepted. The placement journey uses deliberate centre-crosshair selection, Unicode fields, Approximate-default browser-only shifting, Exact warnings, irreversible preview, immediate selected-map success, and durable component-runtime coverage. Its accepted evaluation is recorded in `runs/20260803T073430Z-F006-evaluation.md`.
 
-Root `./init.sh` is the project recovery contract. A full idempotent run completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 36 application tests, production build, and the HTTP smoke check.
+Root `./init.sh` is the project recovery contract. A full idempotent run completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 44 application tests, production build, and the HTTP smoke check.
 
 ## Last Completed Feature
 
-F005 — Render the quiet typographic map experience.
+F006 — Place an Exact or Approximate community name.
 
 ## Next Feature
 
-F006 — Place an Exact or Approximate community name. Start it through `make -C .agent-harness work-fast` after the accepted F005 work is committed.
+F007 — Read, share, and discover names around a place. Start it through `make -C .agent-harness work-fast` after the accepted F006 work is committed.
 
 ## Known Issues
 
@@ -27,7 +27,7 @@ F006 — Place an Exact or Approximate community name. Start it through `make -C
 
 1. Follow root `AGENTS.md`: read this file and `feature_list.json`, inspect Git history, then run `./init.sh`.
 2. Work exactly one feature through the orchestrator-first flow. For interactive work from the project root, prefer `make -C .agent-harness work-fast`.
-3. Start F006 with `make -C .agent-harness work-fast`, implement only F006 in the provider-native coding phase, record its fast coding evidence, and rerun the command for a separate cold evaluation.
+3. Start F007 with `make -C .agent-harness work-fast`, implement only F007 in the provider-native coding phase, record its fast coding evidence, and rerun the command for a separate cold evaluation.
 4. Keep all application code and tests in project-owned root paths, never in `.agent-harness/examples/`.
 5. Before real orchestrator execution, preflight the configured provider and treat any permission failure as a capability gap.
 6. F001 coding evidence is recorded in `runs/20260803T034100Z-F001-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T035134Z-F001-evaluation.md`.
@@ -35,3 +35,4 @@ F006 — Place an Exact or Approximate community name. Start it through `make -C
 8. F003 coding evidence is recorded in `runs/20260803T041347Z-F003-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T041613Z-F003-evaluation.md`.
 9. F004 coding evidence is recorded in `runs/20260803T063554Z-F004-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T063933Z-F004-evaluation.md`.
 10. F005 coding evidence is recorded in `runs/20260803T070137Z-F005-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T070951Z-F005-evaluation.md`. The first evaluation caught missing live zoom-threshold wiring; per-threshold native symbol layers and a regression contract test resolved it.
+11. F006 coding evidence is recorded in `runs/20260803T072634Z-F006-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T073430Z-F006-evaluation.md`. The first evaluation required durable React interaction coverage; jsdom tests now cover Exact, Approximate, and failed-server retry flows.

@@ -109,9 +109,9 @@
         "A final preview states that the MVP does not support editing, and the primary action uses quiet wording such as Place this name rather than gamified or dashboard language.",
         "Successful submission auto-publishes once, returns to the map, reveals the new name and stable detail path, and has component or browser coverage for both precision modes and failure recovery."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P0",
       "depends_on": [
