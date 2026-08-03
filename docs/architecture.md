@@ -15,3 +15,5 @@ F002 stores only the public `displayLatitude` and `displayLongitude`; there is n
 F003 keeps the transient selected point inside a browser-safe pure function and returns only a `PublicLocation`. Approximate sampling is uniform by annular area from 80–150 metres and never requires a server secret. Nearby discovery asks the repository for a public-coordinate bounding-box candidate set, then applies Haversine distance and neutral ordering in the application layer.
 
 F004 Route Handlers parse transport details and delegate immediately to `PlaceNameApplication`. The application owns Zod validation, repository orchestration, F003 delegation, error conversion, and explicit public response projections. `place-name-composition.ts` is the only production composition root connecting those services to Prisma.
+
+F005 keeps MapLibre inside `src/components/map`. Community labels are one GeoJSON source rendered by circle and symbol layers. Exact co-located coordinates become one multiline display group with an equal semantic name list; all other density handling uses stable spatial sort keys and MapLibre collision, never engagement data.

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
   color-scheme: light dark;
@@ -14,6 +15,245 @@
 html,
 body {
   min-height: 100%;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+.map-artwork {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #e9e5d9;
+}
+
+.map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.projected-name-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.projected-name-layer button {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 15rem;
+  padding: 0;
+  transform: translate(-50%, 0.2rem);
+  border: 0;
+  background: transparent;
+  color: #3d2c21;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.82rem, 1.3vw, 1.05rem);
+  line-height: 1.05;
+  text-align: center;
+  text-shadow:
+    -1px -1px 0 rgba(246, 242, 231, 0.92),
+    1px 1px 0 rgba(246, 242, 231, 0.92);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.projected-name-layer button:nth-child(3n + 2) {
+  transform: translate(-50%, 1.6rem);
+}
+
+.projected-name-layer button:nth-child(3n) {
+  transform: translate(-50%, -1.2rem);
+}
+
+.projected-point {
+  width: 0.3rem;
+  height: 0.3rem;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background: #6f442d;
+}
+
+.map-canvas:focus-visible {
+  outline: 3px solid #6f442d;
+  outline-offset: -3px;
+}
+
+.artwork-header,
+.artwork-statement,
+.map-status,
+.name-reading,
+.names-in-view {
+  position: absolute;
+  z-index: 2;
+  color: #30271f;
+}
+
+.artwork-header {
+  top: 1.25rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.artwork-header a,
+.artwork-header p {
+  pointer-events: auto;
+  background: rgba(244, 240, 229, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.artwork-title {
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.artwork-header a {
+  padding: 0.45rem 0.65rem;
+  color: inherit;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.78rem;
+  text-underline-offset: 0.2em;
+}
+
+.artwork-statement {
+  top: 50%;
+  left: 50%;
+  width: min(31rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  transform: translate(-50%, -50%);
+  background: rgba(239, 235, 224, 0.94);
+  box-shadow: 0 1.25rem 4rem rgba(47, 39, 31, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.artwork-statement p {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.35rem);
+  line-height: 1.12;
+}
+
+.artwork-statement button,
+.map-status button {
+  margin-top: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  cursor: pointer;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.78rem;
+}
+
+.map-status {
+  left: 1.25rem;
+  bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0.65rem;
+  background: rgba(244, 240, 229, 0.88);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.76rem;
+}
+
+.map-status:empty {
+  display: none;
+}
+
+.map-status button {
+  margin-top: 0.35rem;
+}
+
+.name-reading {
+  right: 1.25rem;
+  bottom: 4.25rem;
+  width: min(24rem, calc(100% - 2.5rem));
+  padding: 1.25rem 2.75rem 1.25rem 1.25rem;
+  background: rgba(244, 240, 229, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.reading-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.75rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+
+.held-here {
+  margin: 0 0 0.7rem;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+
+.reading-name {
+  display: block;
+  margin-top: 0.45rem;
+  color: inherit;
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  line-height: 1.05;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.names-in-view {
+  right: 1.25rem;
+  bottom: 1.25rem;
+  max-width: min(22rem, calc(100% - 2.5rem));
+  background: rgba(244, 240, 229, 0.9);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.76rem;
+}
+
+.names-in-view summary {
+  padding: 0.5rem 0.65rem;
+  cursor: pointer;
+}
+
+.names-in-view > div {
+  max-height: 35vh;
+  overflow: auto;
+  padding: 0 0.65rem 0.55rem;
+}
+
+.names-in-view button {
+  display: block;
+  width: 100%;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+}
+
+.maplibregl-ctrl-bottom-right {
+  bottom: 3.2rem;
 }
 
 body {
@@ -37,6 +277,40 @@ body {
 .status {
   color: var(--muted);
   font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (max-width: 640px) {
+  .artwork-header {
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .map-status {
+    left: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .names-in-view {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .name-reading {
+    right: 0.75rem;
+    bottom: 3.75rem;
+    width: calc(100% - 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 .eyebrow {

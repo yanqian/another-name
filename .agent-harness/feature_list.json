@@ -89,9 +89,9 @@
         "Dense or co-located entries use wording such as names held here and expose every name equally without numbering, duplicate language, a representative winner, or a canonical name.",
         "Name selection, map loading, empty, error, keyboard/focus, reduced-motion, and responsive mobile states are covered by component or browser verification with a deterministic tile/style test fixture."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P0",
       "depends_on": [

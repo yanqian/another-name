@@ -66,3 +66,5 @@ repeated seed runs update the same eight records instead of creating duplicates.
 
 `.env.example` contains non-secret local defaults. `.env` and local provider configuration are ignored. Never commit real credentials.
 Keep local `.env` values in shell-compatible `KEY=value` form; root `./init.sh` exports them so Compose, the local PostgreSQL fallback, Prisma, and the smoke process use the same settings.
+
+`NEXT_PUBLIC_MAP_STYLE_URL` configures the MapLibre style. The checked-in default uses MapLibre demo tiles for local prototype traffic only; choose a production-capable provider and preserve its required attribution before any public launch. Set the value to `test` for the network-free deterministic background style used by local visual checks.

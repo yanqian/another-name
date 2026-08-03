@@ -1,0 +1,281 @@
+"use client";
+
+import * as maplibregl from "maplibre-gl";
+import type {
+  GeoJSONSource,
+  Map as MapLibreMap,
+  MapLayerMouseEvent,
+} from "maplibre-gl";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import type { PublicPlaceNameLabel } from "@/application/place-names/public-contracts";
+import {
+  declutterProjectedGroups,
+  groupPlaceNameLabels,
+  TEST_MAP_STYLE,
+  toPlaceNameGeoJson,
+  type PlaceNameDisplayGroup,
+} from "@/components/map/place-name-display";
+
+const SOURCE_ID = "community-place-names";
+const POINT_LAYER_ID = "community-place-name-points";
+const LABEL_MIN_ZOOMS = [10, 11, 12, 13, 14, 15] as const;
+const LABEL_LAYER_IDS = LABEL_MIN_ZOOMS.map(
+  (minZoom) => `community-place-name-labels-${minZoom}`,
+);
+const SINGAPORE: [number, number] = [103.851959, 1.29027];
+
+type LoadState = "loading" | "ready" | "empty" | "error";
+
+export function PlaceNameMap() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const groupsRef = useRef<PlaceNameDisplayGroup[]>([]);
+  const [groups, setGroups] = useState<PlaceNameDisplayGroup[]>([]);
+  const [selected, setSelected] = useState<PlaceNameDisplayGroup | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [useProjectedLabels, setUseProjectedLabels] = useState(
+    process.env.NEXT_PUBLIC_MAP_STYLE_URL === "test",
+  );
+  const [projectedGroups, setProjectedGroups] = useState<
+    Array<PlaceNameDisplayGroup & { x: number; y: number }>
+  >([]);
+  const [statementVisible, setStatementVisible] = useState(true);
+  const [retry, setRetry] = useState(0);
+
+  const updateProjectedGroups = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const projected = groupsRef.current.map((group) => ({
+        ...group,
+        ...map.project([group.longitude, group.latitude]),
+      }));
+    const container = map.getContainer();
+    setProjectedGroups(
+      declutterProjectedGroups(projected, {
+        width: container.clientWidth,
+        height: container.clientHeight,
+      }),
+    );
+  }, []);
+
+  const updateSource = useCallback((nextGroups: PlaceNameDisplayGroup[]) => {
+    groupsRef.current = nextGroups;
+    setGroups(nextGroups);
+    const source = mapRef.current?.getSource(SOURCE_ID) as GeoJSONSource | undefined;
+    source?.setData(toPlaceNameGeoJson(nextGroups));
+    updateProjectedGroups();
+  }, [updateProjectedGroups]);
+
+  const loadViewport = useCallback(async () => {
+    const map = mapRef.current;
+    if (!map) return;
+    const bounds = map.getBounds();
+    setLoadState("loading");
+
+    try {
+      const query = new URLSearchParams({
+        minLatitude: String(bounds.getSouth()),
+        maxLatitude: String(bounds.getNorth()),
+        minLongitude: String(bounds.getWest()),
+        maxLongitude: String(bounds.getEast()),
+      });
+      const response = await fetch(`/api/place-names?${query}`);
+      if (!response.ok) throw new Error("Viewport request failed");
+      const payload = (await response.json()) as { items: PublicPlaceNameLabel[] };
+      const nextGroups = groupPlaceNameLabels(payload.items);
+      updateSource(nextGroups);
+      setLoadState(nextGroups.length ? "ready" : "empty");
+    } catch {
+      setLoadState("error");
+    }
+  }, [updateSource]);
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style:
+        process.env.NEXT_PUBLIC_MAP_STYLE_URL === "test"
+          ? TEST_MAP_STYLE
+          : process.env.NEXT_PUBLIC_MAP_STYLE_URL ??
+            "https://demotiles.maplibre.org/style.json",
+      center: SINGAPORE,
+      zoom: 12,
+      attributionControl: { compact: false },
+      fadeDuration: reduceMotion ? 0 : 300,
+    });
+    mapRef.current = map;
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+
+    const installCommunityLayers = () => {
+      if (map.getSource(SOURCE_ID)) return;
+      map.addSource(SOURCE_ID, {
+        type: "geojson",
+        data: toPlaceNameGeoJson([]),
+      });
+      map.addLayer({
+        id: POINT_LAYER_ID,
+        type: "circle",
+        source: SOURCE_ID,
+        paint: {
+          "circle-radius": 2.5,
+          "circle-color": "#6f442d",
+          "circle-opacity": 0.82,
+        },
+      });
+      for (const minZoom of LABEL_MIN_ZOOMS) {
+        map.addLayer({
+          id: `community-place-name-labels-${minZoom}`,
+          type: "symbol",
+          source: SOURCE_ID,
+          minzoom: minZoom,
+          filter: ["==", ["get", "minZoom"], minZoom],
+          layout: {
+            "text-field": ["get", "label"],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 10, 13, 16, 18],
+            "text-offset": [0, 0.85],
+            "text-anchor": "top",
+            "text-allow-overlap": false,
+            "text-padding": 8,
+            "symbol-sort-key": ["get", "sortKey"],
+          },
+          paint: {
+            "text-color": "#3d2c21",
+            "text-halo-color": "rgba(246, 242, 231, 0.9)",
+            "text-halo-width": 1.5,
+            "text-halo-blur": 0.6,
+          },
+        });
+      }
+      updateSource(groupsRef.current);
+      void loadViewport();
+    };
+    const styleFallback = window.setTimeout(() => {
+      if (!map.isStyleLoaded()) {
+        setUseProjectedLabels(true);
+        map.setStyle(TEST_MAP_STYLE);
+      }
+    }, 4_000);
+
+    map.on("style.load", installCommunityLayers);
+    map.on("load", () => window.clearTimeout(styleFallback));
+    map.on("moveend", loadViewport);
+    map.on("move", updateProjectedGroups);
+    for (const layerId of LABEL_LAYER_IDS) {
+      map.on("click", layerId, (event: MapLayerMouseEvent) => {
+        const key = event.features?.[0]?.properties?.key as string | undefined;
+        const group = groupsRef.current.find((candidate) => candidate.key === key);
+        if (group) setSelected(group);
+      });
+      map.on("mouseenter", layerId, () => {
+        map.getCanvas().style.cursor = "pointer";
+      });
+      map.on("mouseleave", layerId, () => {
+        map.getCanvas().style.cursor = "";
+      });
+    }
+
+    return () => {
+      window.clearTimeout(styleFallback);
+      map.remove();
+      mapRef.current = null;
+    };
+  }, [loadViewport, updateProjectedGroups, updateSource]);
+
+  useEffect(() => {
+    if (mapRef.current?.loaded()) void loadViewport();
+  }, [loadViewport, retry]);
+
+  const visibleNames = useMemo(() => groups.flatMap((group) => group.names), [groups]);
+
+  return (
+    <main className="map-artwork">
+      <div
+        ref={containerRef}
+        className="map-canvas"
+        aria-label="Map of community names in Singapore"
+        tabIndex={0}
+      />
+
+      {useProjectedLabels && (
+        <div className="projected-name-layer" aria-hidden="true">
+          {projectedGroups.map((group) => (
+            <button
+              key={group.key}
+              type="button"
+              style={{ left: group.x, top: group.y }}
+              onClick={() => setSelected(group)}
+              tabIndex={-1}
+            >
+              <span className="projected-point" />
+              {group.names.map(({ id, name }) => (
+                <span key={id}>{name}</span>
+              ))}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <header className="artwork-header">
+        <p className="artwork-title">Another Name</p>
+        <Link href="/explore">Explore as text</Link>
+      </header>
+
+      {statementVisible && (
+        <section className="artwork-statement" aria-label="About this artwork">
+          <p>Maps tell us where places are. People tell us what they mean.</p>
+          <button type="button" onClick={() => setStatementVisible(false)}>
+            Enter the map
+          </button>
+        </section>
+      )}
+
+      <div className="map-status" aria-live="polite">
+        {loadState === "loading" && "Listening for names…"}
+        {loadState === "empty" && "No names are held in this view yet."}
+        {loadState === "error" && (
+          <>
+            <span>The names could not be reached.</span>
+            <button type="button" onClick={() => setRetry((value) => value + 1)}>
+              Try again
+            </button>
+          </>
+        )}
+      </div>
+
+      {selected && (
+        <aside className="name-reading" aria-label="Selected community names">
+          <button className="reading-close" type="button" onClick={() => setSelected(null)} aria-label="Close">
+            ×
+          </button>
+          {selected.names.length > 1 && <p className="held-here">names held here</p>}
+          {selected.names.map((name) => (
+            <Link key={name.id} href={name.detailUrl} className="reading-name">
+              {name.name}
+            </Link>
+          ))}
+        </aside>
+      )}
+
+      <details className="names-in-view">
+        <summary>{visibleNames.length} names in view</summary>
+        <div>
+          {visibleNames.map((name) => (
+            <button
+              key={name.id}
+              type="button"
+              onClick={() =>
+                setSelected(groups.find((group) => group.names.some(({ id }) => id === name.id)) ?? null)
+              }
+            >
+              {name.name}
+            </button>
+          ))}
+        </div>
+      </details>
+    </main>
+  );
+}
