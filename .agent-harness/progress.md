@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 and F002 are complete and independently accepted. The project has a Prisma `PlaceName` model with public display coordinates only, Unicode-aware Zod validation, eight repeatable fictional Singapore seeds, and a project-owned repository boundary for creation plus published ID, viewport, random, and candidate-nearby reads. F002's accepted cold evaluation is durable in `runs/20260803T040812Z-F002-evaluation.md`.
+F001, F002, and F003 are complete and independently accepted. The project has browser-safe Exact/Approximate public-location rules, uniform-by-area 80–150 metre offset sampling with deterministic injection, precision wording, Haversine/bounding-box calculations, and neutral public-coordinate nearby discovery capped at eight results within 300 metres. F003's accepted cold evaluation is durable in `runs/20260803T041613Z-F003-evaluation.md`.
 
 Root `./init.sh` is now the project recovery contract. A full idempotent run completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, unit tests, production build, and the HTTP smoke check. No place-name product behavior beyond the system health skeleton has been implemented.
 
 ## Last Completed Feature
 
-F002 — Persist Unicode place names and Singapore seeds.
+F003 — Protect approximate locations and calculate nearby names.
 
 ## Next Feature
 
-F003 — Protect approximate locations and calculate nearby names. Start it through `make -C .agent-harness work-fast` after the accepted F002 work is committed.
+F004 — Expose validated place-name application interfaces. Start it through `make -C .agent-harness work-fast` after the accepted F003 work is committed.
 
 ## Known Issues
 
@@ -27,8 +27,9 @@ F003 — Protect approximate locations and calculate nearby names. Start it thro
 
 1. Follow root `AGENTS.md`: read this file and `feature_list.json`, inspect Git history, then run `./init.sh`.
 2. Work exactly one feature through the orchestrator-first flow. For interactive work from the project root, prefer `make -C .agent-harness work-fast`.
-3. Start F003 with `make -C .agent-harness work-fast`, implement only F003 in the provider-native coding phase, record its fast coding evidence, and rerun the command for a separate cold evaluation.
+3. Start F004 with `make -C .agent-harness work-fast`, implement only F004 in the provider-native coding phase, record its fast coding evidence, and rerun the command for a separate cold evaluation.
 4. Keep all application code and tests in project-owned root paths, never in `.agent-harness/examples/`.
 5. Before real orchestrator execution, preflight the configured provider and treat any permission failure as a capability gap.
 6. F001 coding evidence is recorded in `runs/20260803T034100Z-F001-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T035134Z-F001-evaluation.md`.
 7. F002 coding evidence is recorded in `runs/20260803T040222Z-F002-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T040812Z-F002-evaluation.md`.
+8. F003 coding evidence is recorded in `runs/20260803T041347Z-F003-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T041613Z-F003-evaluation.md`.

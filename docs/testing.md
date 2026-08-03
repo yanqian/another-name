@@ -13,3 +13,5 @@ Project commands:
 The integration suite expects `DATABASE_URL` and an up-to-date local database; root `./init.sh` provides both before running it. Test-owned rows use distinctive names and are removed before and after the suite. Fixed seed IDs prove repeated seed execution remains at eight fictional records.
 
 Browser layers will be added by their owning features. Tests must not depend on live map tiles or default Harness examples.
+
+Location tests inject deterministic random sources. They verify annular bounds and area distribution without statistical flakiness, then exercise the 300-metre nearby boundary and the persisted public-point round trip against PostgreSQL.

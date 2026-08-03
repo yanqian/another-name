@@ -11,3 +11,5 @@ Another Name is a modular Next.js monolith.
 Place-name persistence follows the dependency direction `domain types and validation -> application repository contract -> Prisma adapter`. Routes and React components must depend on the application contract rather than importing Prisma directly.
 
 F002 stores only the public `displayLatitude` and `displayLongitude`; there is no private or original-coordinate column. Spatial privacy behavior begins in F003, and user-visible map behavior begins in later features.
+
+F003 keeps the transient selected point inside a browser-safe pure function and returns only a `PublicLocation`. Approximate sampling is uniform by annular area from 80–150 metres and never requires a server secret. Nearby discovery asks the repository for a public-coordinate bounding-box candidate set, then applies Haversine distance and neutral ordering in the application layer.

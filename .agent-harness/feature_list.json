@@ -48,9 +48,9 @@
         "Nearby discovery performs a bounding-box candidate filter followed by Haversine distance over public coordinates, excludes the current entry, returns at most eight results within 300 metres, and uses neutral distance ordering.",
         "Unit and integration tests cover offset bounds and distribution, deterministic execution, Exact behavior, Haversine edge cases, the 300-metre boundary, result limits, and private-coordinate absence."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P0",
       "depends_on": [
