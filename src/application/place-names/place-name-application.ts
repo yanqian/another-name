@@ -75,6 +75,21 @@ export class PlaceNameApplication {
     return { items: items.map(toPublicLabel) };
   }
 
+  async explore(input: unknown) {
+    const parsed = viewportSchema.safeParse(input);
+    if (!parsed.success) {
+      throw validationError(parsed.error.issues);
+    }
+
+    const { limit, ...bounds } = parsed.data;
+    const items = await this.callRepository(
+      () => this.repository.findPublishedInViewport(bounds, { limit: Math.min(limit ?? 40, 40) }),
+      "We could not load names to explore.",
+    );
+
+    return { items: items.map(toPublicDetail) };
+  }
+
   async detail(id: unknown) {
     const validId = this.parseId(id);
     const item = await this.callRepository(

@@ -23,3 +23,5 @@ Map tests use the exported network-free `TEST_MAP_STYLE` and pure display groupi
 Placement tests verify the public-only payload boundary independently of React, including deterministic Approximate transformation, Exact identity, Unicode fields, and omission of blank optionals. jsdom React interaction tests exercise both precision modes, request serialization, successful publication callbacks, server-error content preservation, and retry; source contracts additionally cover deliberate entry and privacy copy.
 
 Detail-page tests render the React reading surface with Unicode and optional/empty variants, verify equal nearby links and the exact heading, and exercise both native-share and clipboard/error paths. Source contracts cover stable server loading, not-found/error boundaries, public-only map context, responsive layout, and keyboard focus treatment.
+
+Explore component tests exercise current-area, Newest, Random, Unicode story rendering, stable links, loading, empty, error, and retry behavior. Application tests prove the 40-item cap and public-detail projection; source contracts keep social and ranking mechanics out of Explore and About.

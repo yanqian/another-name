@@ -21,3 +21,5 @@ F005 keeps MapLibre inside `src/components/map`. Community labels are one GeoJSO
 F006 coordinates placement from the map while keeping the privacy transformation in a pure browser-safe helper. The transient crosshair centre is passed to `buildPlaceNamePayload`; Approximate replaces it with the generated public point before JSON serialization, while Exact retains the confirmed public point. The server remains the authoritative validator and publisher.
 
 F007 renders stable place pages as Server Components calling the existing application composition root, avoiding a redundant loopback HTTP request. The reading view accepts only public detail/nearby contracts; its compact MapLibre context receives only the stored public point. Sharing remains a user-initiated client island with native-share capability detection and clipboard fallback.
+
+F008 keeps text exploration bounded and non-ranking. A thin Explore handler projects full public details from existing viewport reads; Newest uses a bounded world window, current-area uses public MapLibre bounds, and Random retains its independent neutral read. About is a static semantic page with no data dependency.

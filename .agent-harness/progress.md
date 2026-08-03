@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 through F007 are complete and independently accepted. Stable server-rendered detail pages lead with the name, render optional story/date and public map context, support native share or clipboard fallback, and present nearby names as equal peers. F007's accepted evaluation is recorded in `runs/20260803T074844Z-F007-evaluation.md`.
+F001 through F008 are complete and independently accepted. Explore provides bounded current-area, Newest, and neutral Random text modes with full Unicode public stories; About states coexistence, equality, and the completeness of unexplained names without social mechanics. F008's accepted evaluation is recorded in `runs/20260803T080445Z-F008-evaluation.md`.
 
 Root `./init.sh` is the project recovery contract. A full idempotent run completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 51 application tests, production build, and the HTTP smoke check.
 
 ## Last Completed Feature
 
-F007 — Read, share, and discover names around a place.
+F008 — Provide non-ranking exploration and the artwork statement.
 
 ## Next Feature
 
-F008 — Provide non-ranking exploration and the artwork statement. Start it through `make -C .agent-harness work-fast` after the accepted F007 work is committed.
+F009 — Verify and document the complete art prototype. Start it through `make -C .agent-harness work-fast` after the accepted F008 work is committed.
 
 ## Known Issues
 
@@ -27,7 +27,7 @@ F008 — Provide non-ranking exploration and the artwork statement. Start it thr
 
 1. Follow root `AGENTS.md`: read this file and `feature_list.json`, inspect Git history, then run `./init.sh`.
 2. Work exactly one feature through the orchestrator-first flow. For interactive work from the project root, prefer `make -C .agent-harness work-fast`.
-3. Start F008 with `make -C .agent-harness work-fast`, implement only F008 in the provider-native coding phase, record its fast coding evidence, and rerun the command for a separate cold evaluation.
+3. Start F009 with `make -C .agent-harness work-fast`, implement only F009 in the provider-native coding phase, record its fast coding evidence, and rerun the command for a separate cold evaluation.
 4. Keep all application code and tests in project-owned root paths, never in `.agent-harness/examples/`.
 5. Before real orchestrator execution, preflight the configured provider and treat any permission failure as a capability gap.
 6. F001 coding evidence is recorded in `runs/20260803T034100Z-F001-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T035134Z-F001-evaluation.md`.
@@ -37,3 +37,4 @@ F008 — Provide non-ranking exploration and the artwork statement. Start it thr
 10. F005 coding evidence is recorded in `runs/20260803T070137Z-F005-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T070951Z-F005-evaluation.md`. The first evaluation caught missing live zoom-threshold wiring; per-threshold native symbol layers and a regression contract test resolved it.
 11. F006 coding evidence is recorded in `runs/20260803T072634Z-F006-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T073430Z-F006-evaluation.md`. The first evaluation required durable React interaction coverage; jsdom tests now cover Exact, Approximate, and failed-server retry flows.
 12. F007 coding evidence is recorded in `runs/20260803T074616Z-F007-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T074844Z-F007-evaluation.md`.
+13. F008 coding evidence is recorded in `runs/20260803T080209Z-F008-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T080445Z-F008-evaluation.md`.

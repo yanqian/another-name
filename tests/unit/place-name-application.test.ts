@@ -101,6 +101,20 @@ describe("PlaceNameApplication", () => {
     expect(item).not.toHaveProperty("updatedAt");
   });
 
+  it("returns bounded full public details for text exploration", async () => {
+    const findPublishedInViewport = vi.fn().mockResolvedValue([
+      { ...place, story: "यह कहानी सार्वजनिक है。" },
+    ]);
+    const application = new PlaceNameApplication(repository({ findPublishedInViewport }));
+    const result = await application.explore({
+      minLatitude: "-90", maxLatitude: "90", minLongitude: "-180", maxLongitude: "180", limit: "500",
+    });
+
+    expect(findPublishedInViewport).toHaveBeenCalledWith(expect.any(Object), { limit: 40 });
+    expect(result.items[0].story).toBe("यह कहानी सार्वजनिक है。");
+    expect(result.items[0]).not.toHaveProperty("updatedAt");
+  });
+
   it("reports not-found and repository failures without swallowing them", async () => {
     const missing = new PlaceNameApplication(
       repository({ findPublishedById: vi.fn().mockResolvedValue(null) }),

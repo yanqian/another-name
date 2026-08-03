@@ -151,9 +151,9 @@
         "The /about route contains the accepted project proposition and principles: official and personal names coexist, multiple names are equal, and short or unexplained names are complete creative acts.",
         "No Explore or About surface contains likes, follows, comments, trending, popularity ranking, aggressive calls to action, or a card-heavy SaaS dashboard treatment."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P1",
       "depends_on": [

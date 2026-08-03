@@ -329,6 +329,26 @@ Implementation paths: `src/components/map/PlaceNameMap.tsx` for map-mode coordin
 
 Verification surface: Unit tests proving Approximate default payloads contain only the shifted public point, Exact identity, optional omission, Unicode preservation, and deterministic randomness; component/source checks for explicit entry, centred selection, warning copy, no-edit preview, accessible errors, double-submit prevention, retry and success integration; local desktop and 390px browser journeys for both precision modes and failure preservation; API integration inherited from F004; lint, type checking, production build, full root `./init.sh`, `git diff --check`, and separate cold-start Evaluator Agent evidence.
 
+## 18. F008 Normalized Requirement
+
+Goal: Provide a calm, accessible text alternative to the map and a durable artwork statement without introducing popularity, social, or dashboard mechanics.
+
+Scope included: An English-first `/explore` page with Newest, Random, and current-map-area modes; bounded public-detail results with Unicode names and optional stories; loading, empty, and retryable error states; stable place links; an `/about` page containing the accepted proposition and equality principles; map links that carry the current public viewport into Explore; responsive/focus styling and automated route/component contracts.
+
+Scope excluded: Infinite scrolling, search, filters, popularity ranking, analytics, creator identity, likes, comments, follows, trends, moderation, accounts, editing, images, place-detail changes, custom recommendation algorithms, and F009 release-level Playwright coverage.
+
+Core flows: A visitor follows Explore from the map and sees bounded names for that public viewport, switches to Newest or Random, follows any result to its stable detail page, retries a failed load, or sees a quiet empty message. A visitor opens About from Explore or the map and reads why official and personal names coexist, why multiple names are equal, and why short or unexplained names are complete creative acts.
+
+Constraints: Newest is ordered only by publication time with stable ID tie-breaking; Random uses the existing non-engagement repository method; current area uses only public viewport bounds; result payloads use existing public detail allowlists; every mode is bounded to at most 40 entries; English navigation and system copy must not restrict Unicode content; no social/ranking vocabulary or card-heavy dashboard layout; semantic controls, visible focus, responsive typography, and deterministic error/empty handling are required.
+
+Ambiguities or assumptions: A bounded result count is sufficient instead of pagination for the MVP; Newest can reuse a world viewport because repository viewport reads already order by `publishedAt desc, id asc`; Random returns one item or the empty state; a missing/invalid map-area query falls back to the accepted Singapore prototype bounds; stories may be absent and are not synthesized or required.
+
+Required capabilities: F004 application/repository viewport and Random reads, explicit public-detail projection, Next.js App Router pages and Route Handlers, React client fetching, current MapLibre bounds, jsdom component tests, and the existing recovery/database environment.
+
+Implementation paths: `src/application/place-names/place-name-application.ts` for bounded detail exploration; `src/app/api/place-names/explore/route.ts`; `src/app/explore/` and a project-owned Explore component; `src/app/about/page.tsx`; `src/components/map/PlaceNameMap.tsx` for current-view links; `src/app/globals.css`; focused unit/component/integration tests; and architecture/testing/API documentation.
+
+Verification surface: Application tests for strict bounds, bounded full-detail projection, Unicode story preservation, and failure conversion; component tests for all three modes plus loading/empty/error/retry and stable links; source/page contracts for the accepted About proposition and forbidden social/ranking terms; responsive local browser inspection; route/build inspection; lint, type checking, full root `./init.sh`, `git diff --check`, and cold-start Evaluator Agent evidence.
+
 ## 18. F007 Normalized Requirement
 
 Goal: Give every published community name a stable, quiet reading page that treats it as the artwork, makes the local URL shareable, and offers nearby names as equal peers.

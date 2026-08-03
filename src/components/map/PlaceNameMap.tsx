@@ -50,6 +50,7 @@ export function PlaceNameMap() {
     latitude: SINGAPORE[1],
     longitude: SINGAPORE[0],
   });
+  const [exploreHref, setExploreHref] = useState("/explore?mode=area");
 
   const updateProjectedGroups = useCallback(() => {
     const map = mapRef.current;
@@ -169,7 +170,17 @@ export function PlaceNameMap() {
 
     map.on("style.load", installCommunityLayers);
     map.on("load", () => window.clearTimeout(styleFallback));
-    map.on("moveend", loadViewport);
+    map.on("moveend", () => {
+      void loadViewport();
+      const bounds = map.getBounds();
+      setExploreHref(`/explore?${new URLSearchParams({
+        mode: "area",
+        minLatitude: String(bounds.getSouth()),
+        maxLatitude: String(bounds.getNorth()),
+        minLongitude: String(bounds.getWest()),
+        maxLongitude: String(bounds.getEast()),
+      })}`);
+    });
     map.on("move", updateProjectedGroups);
     map.on("move", () => {
       const center = map.getCenter();
@@ -240,7 +251,7 @@ export function PlaceNameMap() {
         <p className="artwork-title">Another Name</p>
         <nav>
           <button type="button" onClick={beginPlacement}>Give a place another name</button>
-          <Link href="/explore">Explore as text</Link>
+          <Link href={exploreHref}>Explore as text</Link>
         </nav>
       </header>
 
