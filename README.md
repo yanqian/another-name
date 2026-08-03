@@ -4,7 +4,7 @@ Another Name is a public-art prototype for giving places unofficial, personal na
 
 > Maps tell us where places are. People tell us what they mean.
 
-This repository currently contains the F001 runnable skeleton: a Next.js App Router application, PostgreSQL/Prisma recovery path, deterministic verification commands, and a real health-endpoint smoke test. Product behavior is tracked separately in `.agent-harness/feature_list.json`.
+The repository contains a Next.js App Router application, PostgreSQL/Prisma recovery path, a Unicode-capable place-name persistence boundary, deterministic verification commands, and a real health-endpoint smoke test. User-visible product behavior is tracked separately in `.agent-harness/feature_list.json`.
 
 ## Fresh-checkout recovery
 
@@ -20,7 +20,7 @@ Run:
 ./init.sh
 ```
 
-The command verifies the Harness, creates `.env` from `.env.example` when needed, restores npm dependencies, starts PostgreSQL, applies Prisma migrations, runs lint/type/unit/build checks, starts the production Next.js process, calls `/api/health`, and exits non-zero if a required phase fails.
+The command verifies the Harness, creates `.env` from `.env.example` when needed, restores npm dependencies, starts PostgreSQL, applies Prisma migrations and repeatable seeds, runs lint/type/unit/integration/build checks, starts the production Next.js process, calls `/api/health`, and exits non-zero if a required phase fails.
 
 Production builds use Next.js's documented `--webpack` mode. This keeps recovery compatible with restricted agent/CI environments where Turbopack's CSS worker cannot bind an internal local port.
 
@@ -36,6 +36,8 @@ npm run test
 npm run build
 npm run db:generate
 npm run db:migrate
+npm run db:seed
+npm run db:status
 ```
 
 The development app defaults to `http://localhost:3000`. The recovery smoke test uses `APP_PORT=3100` by default so it does not claim the usual development port.
@@ -51,6 +53,11 @@ The development app defaults to `http://localhost:3000`. The recovery smoke test
 - `tests/`: project-owned verification.
 
 Do not implement the product inside `.agent-harness/examples/`; those files only verify the Harness itself.
+
+The `PlaceName` model stores only public display coordinates. It intentionally has
+no original-coordinate field for Approximate submissions. Seed records use stable
+IDs and fictional English names around non-sensitive Singapore public areas, so
+repeated seed runs update the same eight records instead of creating duplicates.
 
 ## Environment
 

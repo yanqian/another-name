@@ -6,8 +6,10 @@ Project commands:
 
 - `npm run lint`: ESLint and Next.js rules.
 - `npm run typecheck`: TypeScript without emission.
-- `npm run test`: deterministic Vitest unit suite.
+- `npm run test`: deterministic Vitest unit and PostgreSQL integration suites.
 - `npm run build`: production Next.js build through the documented Webpack path, avoiding Turbopack's internal local-port requirement in restricted runners.
 - `scripts/smoke-app.sh`: production server and real `/api/health` HTTP check.
 
-Browser and database integration layers will be added by their owning features. Tests must not depend on live map tiles or default Harness examples.
+The integration suite expects `DATABASE_URL` and an up-to-date local database; root `./init.sh` provides both before running it. Test-owned rows use distinctive names and are removed before and after the suite. Fixed seed IDs prove repeated seed execution remains at eight fictional records.
+
+Browser layers will be added by their owning features. Tests must not depend on live map tiles or default Harness examples.

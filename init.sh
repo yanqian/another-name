@@ -32,6 +32,7 @@ echo "== PostgreSQL startup =="
 echo "== Prisma recovery =="
 npm run db:generate
 npm run db:migrate
+npm run db:seed
 
 echo "== Static verification =="
 npm run lint

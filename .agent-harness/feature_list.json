@@ -28,9 +28,9 @@
         "A project-owned repository boundary supports creation plus published viewport, ID, random, and candidate-nearby reads without exposing Prisma directly to UI components.",
         "Unit and integration tests prove Unicode round trips, optional-field behavior, duplicate-coordinate support, migration validity, and repeatable seed setup."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P0",
       "depends_on": [
