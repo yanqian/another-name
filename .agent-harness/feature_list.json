@@ -1,0 +1,165 @@
+{
+  "features": [
+    {
+      "id": "F001",
+      "title": "Establish the runnable project skeleton",
+      "description": "Create the project-owned Next.js and PostgreSQL foundation and turn root init.sh into the durable fresh-checkout recovery contract before product behavior is implemented.",
+      "acceptance": [
+        "A project-owned Next.js App Router application uses TypeScript and Tailwind CSS, declares npm scripts for development, linting, type checking, unit tests, and production build, and exposes a minimal health or core-function endpoint.",
+        "PostgreSQL is reproducibly available through Docker Compose or an equivalently documented project-owned setup, with Prisma configuration and a complete .env.example that contains no secrets.",
+        "Root ./init.sh is idempotent, verifies the Harness, installs or verifies dependencies, starts required services and the app itself, applies the required database setup, performs a real HTTP smoke test, prints clear phase logs, and exits non-zero on failure.",
+        "The project structure separates App Router surfaces, domain/application logic, persistence, and MapLibre-specific code without implementing product behavior in .agent-harness/examples.",
+        "Fresh-checkout local setup and recovery commands are documented and verified by automated smoke coverage."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P0"
+    },
+    {
+      "id": "F002",
+      "title": "Persist Unicode place names and Singapore seeds",
+      "description": "Add the PlaceName persistence, validation, migration, repository boundary, and fictional Singapore seed collection needed by later map and creation features.",
+      "acceptance": [
+        "The Prisma model uses a stable non-semantic ID, permits duplicate names and coordinates, and stores name, optional story, optional memory date, displayLatitude, displayLongitude, locationPrecision, createdAt, updatedAt, and publishedAt without any Approximate private-coordinate fields.",
+        "Zod validation accepts Unicode names of 1–80 characters and Unicode stories up to 2,000 characters while rejecting invalid coordinates, precision values, dates, and over-limit input.",
+        "Migration and seed commands create at least eight fictional English entries around non-sensitive Singapore public areas, including Exact and Approximate examples.",
+        "A project-owned repository boundary supports creation plus published viewport, ID, random, and candidate-nearby reads without exposing Prisma directly to UI components.",
+        "Unit and integration tests prove Unicode round trips, optional-field behavior, duplicate-coordinate support, migration validity, and repeatable seed setup."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": ["F001"]
+    },
+    {
+      "id": "F003",
+      "title": "Protect approximate locations and calculate nearby names",
+      "description": "Implement and verify the privacy-sensitive Exact/Approximate coordinate rules plus simple public-coordinate nearby discovery without PostGIS.",
+      "acceptance": [
+        "Approximate selection uses a browser-safe pure function to generate one public coordinate uniformly by area within an 80–150 metre annulus, supports deterministic random injection for tests, and stores the resulting point unchanged on later reads.",
+        "The Approximate create contract contains only the generated public coordinate; the original selected coordinate is absent from request payloads, persistence fields, logs, and returned data.",
+        "Exact selection preserves the map-confirmed coordinate without claiming GPS sensor accuracy, and both precision modes expose clear domain-level display wording.",
+        "Nearby discovery performs a bounding-box candidate filter followed by Haversine distance over public coordinates, excludes the current entry, returns at most eight results within 300 metres, and uses neutral distance ordering.",
+        "Unit and integration tests cover offset bounds and distribution, deterministic execution, Exact behavior, Haversine edge cases, the 300-metre boundary, result limits, and private-coordinate absence."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": ["F002"]
+    },
+    {
+      "id": "F004",
+      "title": "Expose validated place-name application interfaces",
+      "description": "Provide clear server-side interfaces for auto-published creation and public viewport, detail, random, and nearby reads while keeping validation and domain rules outside UI components.",
+      "acceptance": [
+        "A create interface validates external input with Zod, auto-publishes a valid MVP entry, returns a stable ID/detail URL, and reports actionable validation or server failures without silently swallowing errors.",
+        "A viewport interface validates map bounds and returns only the published fields required to render direct community-name labels.",
+        "Detail, Random, and Other names around here interfaces return stable, documented public shapes and never expose an original Approximate coordinate or undeclared internal field.",
+        "Application services orchestrate domain and repository boundaries so Route Handlers or Server Actions contain no duplicated privacy, nearby-distance, or persistence rules.",
+        "Integration and contract tests cover valid and invalid requests, empty results, Unicode content, duplicate coordinates, public-field allowlists, and deterministic error responses."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": ["F002", "F003"]
+    },
+    {
+      "id": "F005",
+      "title": "Render the quiet typographic map experience",
+      "description": "Build the English-first MapLibre browsing surface where community names form the primary visual layer and dense or co-located names remain equal.",
+      "acceptance": [
+        "The initial nearly full-screen map is centred on Singapore, uses a configurable muted base style, preserves useful geographic context, and keeps required attribution visibly unobscured.",
+        "Published names load for the current viewport and render directly as text with a small location point and subtle readability treatment rather than conventional POI pins, pill-heavy labels, or dashboard cards.",
+        "Zoom and collision behavior reveal more names at higher detail using stable semantically neutral spatial ordering; no popularity, view, or engagement signal affects visibility.",
+        "Dense or co-located entries use wording such as names held here and expose every name equally without numbering, duplicate language, a representative winner, or a canonical name.",
+        "Name selection, map loading, empty, error, keyboard/focus, reduced-motion, and responsive mobile states are covered by component or browser verification with a deterministic tile/style test fixture."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": ["F004"]
+    },
+    {
+      "id": "F006",
+      "title": "Place an Exact or Approximate community name",
+      "description": "Implement the deliberate, irreversible MVP creation journey with English-first copy, Unicode content, optional text, and explicit location-privacy choice.",
+      "acceptance": [
+        "Give a place another name enters an intentional desktop/mobile selection mode with an adjustable point or centred crosshair and does not create from an accidental normal map tap.",
+        "The English-first form requires a Unicode-capable name, accepts optional Unicode story and memory date, communicates that meaningful, random, serious, absurd, or unexplained names are valid, and exposes accessible validation errors.",
+        "Approximate is the default and explains the 80–150 metre browser-side shift and non-storage of the original point; Exact explains that the confirmed public point is retained and warns against private homes, sensitive information, and harassment.",
+        "A final preview states that the MVP does not support editing, and the primary action uses quiet wording such as Place this name rather than gamified or dashboard language.",
+        "Successful submission auto-publishes once, returns to the map, reveals the new name and stable detail path, and has component or browser coverage for both precision modes and failure recovery."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": ["F004", "F005"]
+    },
+    {
+      "id": "F007",
+      "title": "Read, share, and discover names around a place",
+      "description": "Create a stable place detail experience that treats the name as an artwork, supports local URL sharing, and presents nearby names without duplicate or ranking language.",
+      "acceptance": [
+        "The English-first /place/[id] route presents the full community name before metadata and gracefully renders optional story, memory date, creation date, precision wording, and a compact map context.",
+        "The detail route is stable across refreshes and supplies Web Share where available with a copy-URL fallback that works in the locally running application.",
+        "The page shows up to eight public-coordinate results under the exact heading Other names around here and handles an empty nearby state quietly.",
+        "Nearby entries are displayed as equal peers without numbers, popularity, duplicate terminology, a winning name, or creator identity.",
+        "Not-found, loading, error, keyboard/focus, responsive, Unicode rendering, and share-fallback behavior have automated page or browser coverage."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": ["F004", "F005"]
+    },
+    {
+      "id": "F008",
+      "title": "Provide non-ranking exploration and the artwork statement",
+      "description": "Add an accessible English text-browsing surface and a concise About page that explain the public artwork without introducing social-product mechanics.",
+      "acceptance": [
+        "The /explore route provides accessible Newest, Random, and current-map-area modes over published entries with clear loading, empty, error, and pagination or bounded-result behavior.",
+        "Random discovery is not derived from popularity or engagement and each result links to its stable place detail route.",
+        "Submitted Unicode names and stories render correctly even though navigation, examples, system messages, and seed content are English-first.",
+        "The /about route contains the accepted project proposition and principles: official and personal names coexist, multiple names are equal, and short or unexplained names are complete creative acts.",
+        "No Explore or About surface contains likes, follows, comments, trending, popularity ranking, aggressive calls to action, or a card-heavy SaaS dashboard treatment."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": ["F004"]
+    },
+    {
+      "id": "F009",
+      "title": "Verify and document the complete art prototype",
+      "description": "Add release-level evidence and durable handoff for the complete local MVP after the independently implemented behaviors exist.",
+      "acceptance": [
+        "Playwright covers seeded map exploration, direct typographic names, Exact creation, Approximate creation without original-coordinate transmission, detail refresh/share fallback, equal nearby names, Random exploration, and a representative mobile viewport.",
+        "Linting, type checking, unit tests, integration tests, production build, deterministic browser tests, and the real application smoke test all run through documented project commands and root ./init.sh exits non-zero for any required failure.",
+        "Accessibility verification covers semantic form controls, keyboard focus, map-to-/explore fallback, readable contrast, reduced motion, and loading, empty, validation, not-found, and server-error states.",
+        "Project documentation explains environment setup, migrations, seed reset, test commands, map-style/tile configuration, visible attribution obligations, local sharing limits, and the excluded public-production concerns.",
+        "Manual visual evaluation confirms the map remains central, community names are the first visual layer, official geography stays legible but subdued, and the UI avoids gamification and dashboard styling."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": ["F001", "F002", "F003", "F004", "F005", "F006", "F007", "F008"]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+# Another Name — Public Place-Naming Art MVP
+
+## 1. Goal
+
+Build a locally runnable public-art prototype that lets a first-time visitor understand within about two minutes that one physical place can hold multiple equal, unofficial personal names. A visitor can explore the map, place a name with optional text, revisit it through a stable detail URL, and discover other names around the same area without popularity, competition, or a canonical winner.
+
+The central proposition is:
+
+> Maps tell us where places are. People tell us what they mean.
+
+Success is measured by whether the artistic interaction is understandable, quiet, usable on mobile, and meaningful with only one participant—not by engagement, ranking, or network effects.
+
+## 2. Scope Included
+
+- A nearly full-screen MapLibre map initially centered on Singapore.
+- A muted base map that retains useful roads, water, parks, official area names, and visible map attribution.
+- Community-created names rendered directly as the primary typographic layer, with a small location point rather than conventional POI pins or SaaS-style cards.
+- Spatial decluttering that reveals more names as the visitor zooms, uses no engagement-based priority, and exposes all co-located names through equal treatment.
+- A deliberate create mode using a movable map/crosshair selection, suitable for desktop and mobile.
+- A required name of 1–80 characters.
+- An optional story of up to 2,000 characters.
+- An optional memory date represented as a date without a time-of-day requirement.
+- Exact and Approximate location modes, with Approximate selected by default.
+- Exact mode stores and displays the point the visitor confirmed on the map.
+- Approximate mode creates a stable public offset of about 80–150 metres in the browser and stores only the resulting public point.
+- Auto-published submissions for the locally runnable art prototype.
+- A stable detail route such as `/place/[id]`.
+- A detail view containing the name, optional story and memory date, creation date, map context, location-precision wording, and sharing controls.
+- “Other names around here” discovery using public coordinates, a 300-metre radius, a maximum of eight results, and neutral distance ordering without rank numbers.
+- A minimal `/explore` surface with Newest, Random, and current-map-area discovery; Random is a first-class non-ranking discovery mode.
+- An English `/about` statement explaining the artwork.
+- At least eight fictional, non-sensitive English seed entries around Singapore in public or approximate civic, park, waterfront, and path locations.
+- English-first UI, system copy, error messages, examples, and seed content.
+- Full Unicode support for user-submitted names and stories; submissions are not restricted to English.
+- A modular monolith implemented with Next.js App Router, TypeScript, React, Tailwind CSS, PostgreSQL, Prisma, MapLibre GL JS, Zod, unit tests, and a small Playwright suite.
+- A fresh-checkout recovery entry point through root `./init.sh`.
+
+## 3. Scope Excluded
+
+- Images, video, audio, or any media-storage pipeline.
+- Creator accounts, OAuth, anonymous creator tokens, ownership recovery, or mandatory authentication.
+- Editing or user-facing deletion after a name is placed.
+- Likes, comments, followers, messaging, popularity rankings, trending, engagement scores, ads, business reviews, or navigation.
+- Moderation queues, report flows, profanity enforcement, admin UI, public-production rate limiting, or public launch operations.
+- Replacing or modifying official map data.
+- Selecting a winning or canonical community name.
+- Saving Approximate-mode original coordinates in any private field, log, analytics event, request body, or database record.
+- Multilingual UI, automatic translation, or a language picker.
+- PostGIS, complex geospatial infrastructure, microservices, or an offline tile-download system.
+- Public deployment as an acceptance condition for this MVP. A copied URL only needs to be stable and revisitable in the locally running application.
+
+## 4. Product Principles
+
+1. Official and community names coexist.
+2. Multiple names may occupy the same or nearby coordinates.
+3. Names never compete.
+4. A short, random, trivial, serious, or unexplained name is complete creative expression.
+5. Community names are the first visual layer of the map.
+6. The interface is quiet, restrained, reflective, and slightly poetic.
+7. The artwork remains coherent with one visitor and a small seed collection.
+8. Spatial density handling must never become popularity ranking.
+9. Accessibility and a non-map text exploration path are part of the artwork, not optional dashboard features.
+
+## 5. Core Flows
+
+### 5.1 Explore the Map
+
+1. The visitor opens the application and sees Singapore with fictional seed names written directly across the map.
+2. A short dismissible project statement explains that places may hold official and personal names.
+3. The visitor pans or zooms; viewport data refreshes and additional non-overlapping names appear.
+4. Selecting a name opens a compact reading surface with a path to the full place page.
+5. Selecting a dense/co-located group exposes all names equally using wording such as “names held here,” without numbering or a representative winner.
+
+### 5.2 Place an Exact Name
+
+1. The visitor selects “Give a place another name.”
+2. The map enters a deliberate location-selection mode with a movable crosshair or equivalent marker.
+3. The visitor enters a Unicode-capable name, optional story, and optional memory date.
+4. The visitor chooses Exact and sees a clear notice that the confirmed point will be public and should not identify a private home or sensitive location.
+5. A final preview explains that the placed name cannot be edited in the MVP.
+6. “Place this name” creates and auto-publishes the entry at the selected public coordinate.
+
+### 5.3 Place an Approximate Name
+
+1. The create flow defaults to Approximate.
+2. Before any create request is sent, the browser generates a random public point 80–150 metres from the selected point.
+3. Only the public offset coordinate is included in the request and persisted.
+4. The server cannot reconstruct or return the original selected point.
+5. The stored public point remains stable on later visits.
+
+### 5.4 Read and Share
+
+1. The visitor opens `/place/[id]`.
+2. The page presents the community name before metadata, with optional content handled gracefully.
+3. The visitor can use the Web Share API where available or copy the stable URL as a fallback.
+4. The page shows up to eight “Other names around here” within 300 metres using only public coordinates.
+
+### 5.5 Explore Without Ranking
+
+1. The visitor opens `/explore` as an accessible text alternative and discovery surface.
+2. The visitor can browse Newest, Random, or names in the current map area.
+3. No mode uses popularity or engagement data.
+
+## 6. Constraints
+
+### 6.1 Privacy and Safety
+
+- Approximate mode must not transmit or persist the original selected coordinate.
+- The public offset is generated once, stored, and never re-randomized during reading.
+- Offset distance must be distributed uniformly by area within the 80–150 metre annulus and be testable through an injected deterministic random source.
+- Exact means the exact point confirmed on the map, not a promise of one-metre GPS sensor accuracy.
+- Exact selection must display a concise warning against private homes, sensitive personal information, and harassment.
+- Nearby discovery uses only stored public coordinates.
+
+### 6.2 Content and Language
+
+- MVP chrome and seed content are English-first.
+- Names and stories must round-trip Unicode through validation, persistence, API boundaries, rendering, and tests.
+- No language selection is required. A future optional content-language field may be added, but it is not required for MVP completion.
+- Empty story and memory-date states must not imply an incomplete submission.
+
+### 6.3 Visual and Interaction
+
+- Community names render as direct map text with a small location point and subtle readability treatment, not default POI markers or pill-heavy controls.
+- The base map is visually subordinate but geographically useful.
+- Lower zoom levels may show a spatially distributed subset; higher zoom levels reveal more names.
+- Collision resolution must use stable, semantically neutral spatial ordering rather than recency, views, or popularity.
+- Long names remain complete on detail pages; map rendering may wrap to two lines or defer the label until a higher zoom rather than permanently assigning it lower value.
+- Mobile selection should use a centered map/crosshair interaction to avoid accidental tap creation.
+- Loading, empty, error, keyboard, focus, and reduced-motion states must be handled.
+
+### 6.4 Technical and Runtime
+
+- Use a modular Next.js App Router monolith rather than microservices.
+- Keep map-provider code, domain rules, persistence, application services, and UI boundaries separate.
+- Use PostgreSQL and Prisma without PostGIS for the MVP.
+- Use a bounding-box database filter followed by Haversine distance calculation for nearby results.
+- The map style/tile URL must be configurable and visible attribution must remain unobscured.
+- Automated tests must not depend on uncontrolled live tile availability; use a deterministic test style or route fixture.
+- Zod validates all external input; client-provided status or hidden ownership claims do not exist in this MVP.
+- Errors must be observable and must not be silently swallowed.
+- Root `./init.sh` must be idempotent, install or verify dependencies, start required local services itself, apply migrations/seed requirements, start the app, execute a real health or core-function HTTP smoke test, log phases clearly, and exit non-zero on failure.
+
+## 7. Ambiguities and Accepted Assumptions
+
+- “Another Name” is a working title, not an approved final project name.
+- Singapore is the initial map centre and seed geography.
+- The package manager is npm unless an established project alternative appears before F001 implementation.
+- Local PostgreSQL is provided with Docker Compose unless the implementation environment supplies an equally reproducible project-owned alternative.
+- Development submissions auto-publish because public moderation and public deployment are explicitly excluded.
+- Place identity uses a stable non-semantic UUID or ULID; duplicate coordinates and duplicate names are allowed.
+- Memory date is a calendar date and does not imply a precise timestamp or timezone.
+- The initial map/tile provider must be chosen and documented during implementation; it must be replaceable through configuration and suitable for local prototype traffic.
+- Exact mode stores the point chosen on the map. Approximate mode stores only `displayLatitude` and `displayLongitude` after browser-side offset.
+- Creation is intentionally irreversible in the UI for MVP; corrective changes are operator/development actions outside the public product surface.
+- A provider config exists locally for Codex, but real orchestrator provider preflight remains a separate runtime capability check before implementation work.
+- Public-production security, moderation, storage, service levels, and abuse operations require a later minspec.
+
+## 8. Required Capabilities
+
+- A supported Node.js runtime pinned by the project and npm.
+- Next.js, TypeScript, React, Tailwind CSS, MapLibre GL JS, Prisma, Zod, and selected test dependencies declared in project manifests.
+- Docker plus Docker Compose, or a documented equivalent reproducible PostgreSQL capability.
+- Prisma migration and seed commands.
+- A replaceable map style/tile configuration with a deterministic automated-test fixture.
+- Browser WebGL for the primary map experience and a semantic `/explore` fallback.
+- Unit/integration test database isolation.
+- Playwright browser/runtime installation for the small E2E suite.
+- A configured AI Agent Harness provider runtime before real `make -C .agent-harness work` or evaluator-gated `work-fast` execution.
+- Git repository state and future commits that follow Harness feature-ID conventions.
+
+## 9. Architecture and Implementation Paths
+
+Expected project-owned paths include:
+
+- `app/` or `src/app/` for App Router routes, pages, layouts, Route Handlers, and server entry points.
+- `src/features/place-names/` or an equivalent domain module for validation, application services, spatial logic, and public contracts.
+- `src/components/map/` for MapLibre-specific client components and label/density behavior.
+- `src/lib/` for database, configuration, errors, and shared runtime adapters.
+- `prisma/schema.prisma`, `prisma/migrations/`, and a seed entry point for persistence.
+- `public/` only for project-owned static assets and deterministic map-test support when needed.
+- `tests/unit/`, `tests/integration/`, and `tests/e2e/` for verification.
+- `docker-compose.yml`, `.env.example`, package scripts, and root `init.sh` for recovery.
+- Project README and architecture/testing notes for local operation and future handoff.
+
+Project behavior must not be implemented inside `.agent-harness/examples/`.
+
+## 10. Verification Surface
+
+- Root `./init.sh` from a fresh or recovered checkout.
+- ESLint and TypeScript checks.
+- Unit tests for Unicode validation, exact coordinates, approximate offset bounds/distribution, deterministic random injection, Haversine distance, and nearby limits.
+- Integration tests for Prisma migrations, seed data, create/read/viewport/random/nearby interfaces, and absence of private-coordinate persistence.
+- Component or browser checks for direct typographic labels, English UI copy, Unicode rendering, collision/density behavior, loading/empty/error states, and visible attribution.
+- Playwright journeys for seeded map exploration, Exact creation, Approximate creation without original-coordinate transmission, detail/share navigation, multiple nearby names, Random exploration, and a mobile viewport.
+- Manual visual evaluation against the quiet public-art direction and the absence of gamification or dashboard visual patterns.
+
+## 11. Feature Decomposition
+
+- F001 provides the runnable project and recovery contract before product behavior depends on undeclared runtime assumptions.
+- F002 establishes the durable PlaceName schema, validation boundary, Unicode behavior, migration, and seed collection.
+- F003 isolates the privacy-sensitive coordinate transformation and nearby-distance domain rules for focused unit evaluation.
+- F004 exposes validated read/create application interfaces independently from UI implementation.
+- F005 implements the map-specific browsing and equal multi-name visual behavior.
+- F006 implements the irreversible Exact/Approximate creation journey.
+- F007 implements a stable reading, sharing, and nearby-discovery surface.
+- F008 implements non-ranking text exploration and the artwork statement.
+- F009 supplies cross-feature E2E evidence, responsive/accessibility hardening, and durable developer handoff needed to accept the MVP as a whole.
+
+These features are separate because they cross distinct runtime, persistence, privacy, API, map rendering, form interaction, page, accessibility, and verification boundaries. Each can fail or be evaluated without falsely completing the others.
