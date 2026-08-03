@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 through F008 are complete and independently accepted. Explore provides bounded current-area, Newest, and neutral Random text modes with full Unicode public stories; About states coexistence, equality, and the completeness of unexplained names without social mechanics. F008's accepted evaluation is recorded in `runs/20260803T080445Z-F008-evaluation.md`.
+F001 through F009 are complete and independently accepted. The local art prototype now has deterministic Playwright Chromium journeys across seeded map browsing, both creation modes, request privacy, detail refresh/share/nearby, Random, mobile, error/accessibility states, and computed readable contrast. Final release limits and visual evaluation are documented; F009's accepted evidence is recorded in `runs/20260803T084244Z-F009-evaluation.md`.
 
-Root `./init.sh` is the project recovery contract. A full idempotent run completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 51 application tests, production build, and the HTTP smoke check.
+Root `./init.sh` is the project recovery contract. Repeated idempotent F009 runs completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 56 application tests, production build, five Playwright journeys, and the HTTP smoke check.
 
 ## Last Completed Feature
 
-F008 — Provide non-ranking exploration and the artwork statement.
+F009 — Verify and document the complete art prototype.
 
 ## Next Feature
 
-F009 — Verify and document the complete art prototype. Start it through `make -C .agent-harness work-fast` after the accepted F008 work is committed.
+All accepted MVP features F001–F009 are complete. New work should begin with a newly normalized requirement and appended feature entry rather than silently expanding a completed feature.
 
 ## Known Issues
 
@@ -27,7 +27,7 @@ F009 — Verify and document the complete art prototype. Start it through `make 
 
 1. Follow root `AGENTS.md`: read this file and `feature_list.json`, inspect Git history, then run `./init.sh`.
 2. Work exactly one feature through the orchestrator-first flow. For interactive work from the project root, prefer `make -C .agent-harness work-fast`.
-3. Start F009 with `make -C .agent-harness work-fast`, implement only F009 in the provider-native coding phase, record its fast coding evidence, and rerun the command for a separate cold evaluation.
+3. There is no remaining planned feature. Normalize and decompose any new user requirement before adding work.
 4. Keep all application code and tests in project-owned root paths, never in `.agent-harness/examples/`.
 5. Before real orchestrator execution, preflight the configured provider and treat any permission failure as a capability gap.
 6. F001 coding evidence is recorded in `runs/20260803T034100Z-F001-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T035134Z-F001-evaluation.md`.
@@ -38,3 +38,4 @@ F009 — Verify and document the complete art prototype. Start it through `make 
 11. F006 coding evidence is recorded in `runs/20260803T072634Z-F006-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T073430Z-F006-evaluation.md`. The first evaluation required durable React interaction coverage; jsdom tests now cover Exact, Approximate, and failed-server retry flows.
 12. F007 coding evidence is recorded in `runs/20260803T074616Z-F007-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T074844Z-F007-evaluation.md`.
 13. F008 coding evidence is recorded in `runs/20260803T080209Z-F008-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T080445Z-F008-evaluation.md`.
+14. F009 coding evidence is recorded in `runs/20260803T083346Z-F009-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T084244Z-F009-evaluation.md`. The first evaluation required durable readable-contrast proof; Playwright now composites computed backgrounds and enforces at least 4.5:1 for essential prototype text.

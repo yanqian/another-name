@@ -171,9 +171,9 @@
         "Project documentation explains environment setup, migrations, seed reset, test commands, map-style/tile configuration, visible attribution obligations, local sharing limits, and the excluded public-production concerns.",
         "Manual visual evaluation confirms the map remains central, community names are the first visual layer, official geography stays legible but subdued, and the UI avoids gamification and dashboard styling."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P1",
       "depends_on": [

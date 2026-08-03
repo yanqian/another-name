@@ -23,3 +23,5 @@ F006 coordinates placement from the map while keeping the privacy transformation
 F007 renders stable place pages as Server Components calling the existing application composition root, avoiding a redundant loopback HTTP request. The reading view accepts only public detail/nearby contracts; its compact MapLibre context receives only the stored public point. Sharing remains a user-initiated client island with native-share capability detection and clipboard fallback.
 
 F008 keeps text exploration bounded and non-ranking. A thin Explore handler projects full public details from existing viewport reads; Newest uses a bounded world window, current-area uses public MapLibre bounds, and Random retains its independent neutral read. About is a static semantic page with no data dependency.
+
+F009 adds no product behavior. It treats Chromium, the deterministic map style, the local database, and the loopback Next.js server as a release-verification boundary. Root recovery installs the pinned browser, runs Playwright serially, preserves only failure artifacts, and then performs the independent production health smoke check.

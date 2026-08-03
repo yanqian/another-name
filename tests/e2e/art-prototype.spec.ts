@@ -1,0 +1,191 @@
+import { expect, test } from "@playwright/test";
+
+import { createPrismaClient } from "../../src/infrastructure/database/prisma";
+import { haversineDistanceMetres } from "../../src/domain/locations/distance";
+
+const TEST_PREFIX = "F009 browser";
+const SINGAPORE = { latitude: 1.29027, longitude: 103.851959 };
+const client = createPrismaClient();
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+test.beforeAll(async () => {
+  await client.$connect();
+  await client.placeName.deleteMany({ where: { name: { startsWith: TEST_PREFIX } } });
+});
+
+test.afterAll(async () => {
+  await client.placeName.deleteMany({ where: { name: { startsWith: TEST_PREFIX } } });
+  await client.$disconnect();
+});
+
+async function enterMap(page: import("@playwright/test").Page) {
+  await page.goto("/");
+  const enter = page.getByRole("button", { name: "Enter the map" });
+  if (await enter.isVisible()) await enter.click();
+  await expect(page.locator(".names-in-view summary")).toContainText("names in view");
+}
+
+async function contrastRatio(page: import("@playwright/test").Page, selector: string) {
+  return page.locator(selector).first().evaluate((element) => {
+    const rgba = (value: string) => {
+      const parts = value.match(/[\d.]+/g)?.map(Number) ?? [];
+      return { red: parts[0] ?? 0, green: parts[1] ?? 0, blue: parts[2] ?? 0, alpha: parts[3] ?? 1 };
+    };
+    const composite = (top: ReturnType<typeof rgba>, bottom: ReturnType<typeof rgba>) => ({
+      red: top.red * top.alpha + bottom.red * (1 - top.alpha),
+      green: top.green * top.alpha + bottom.green * (1 - top.alpha),
+      blue: top.blue * top.alpha + bottom.blue * (1 - top.alpha),
+      alpha: 1,
+    });
+    const backgrounds: ReturnType<typeof rgba>[] = [];
+    for (let current: Element | null = element; current; current = current.parentElement) {
+      backgrounds.unshift(rgba(getComputedStyle(current).backgroundColor));
+    }
+    const background = backgrounds.reduce(
+      (result, layer) => composite(layer, result),
+      { red: 255, green: 255, blue: 255, alpha: 1 },
+    );
+    const foreground = rgba(getComputedStyle(element).color);
+    const luminance = (color: ReturnType<typeof rgba>) => {
+      const channel = (value: number) => {
+        const normalized = value / 255;
+        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue);
+    };
+    const brighter = Math.max(luminance(foreground), luminance(background));
+    const darker = Math.min(luminance(foreground), luminance(background));
+    return (brighter + 0.05) / (darker + 0.05);
+  });
+}
+
+test("seeded map, text fallback, Random exploration, and mobile viewport remain calm", async ({ page }) => {
+  await enterMap(page);
+  await expect(page.getByText("The Steps That Keep the Evening", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore as text" })).toBeVisible();
+  await page.getByRole("link", { name: "Explore as text" }).click();
+  await expect(page.getByRole("heading", { name: "Names people hold for places" })).toBeVisible();
+  await page.getByRole("button", { name: "Random" }).click();
+  const randomLink = page.locator(".explore-list a").first();
+  await expect(randomLink).toBeVisible();
+  await expect(randomLink).toHaveAttribute("href", /^\/place\/[0-9a-f-]+$/);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  if (await page.getByRole("button", { name: "Enter the map" }).isVisible()) {
+    await page.getByRole("button", { name: "Enter the map" }).click();
+  }
+  await expect(page.getByRole("button", { name: "Give a place another name" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("Exact creation refreshes a stable detail page, shares locally, and keeps nearby names equal", async ({ page }) => {
+  await enterMap(page);
+  await page.getByRole("button", { name: "Give a place another name" }).click();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${TEST_PREFIX} Exact 长椅`);
+  await page.getByRole("textbox", { name: /Story/ }).fill("ここで待った。 A public memory.");
+  await page.getByRole("radio", { name: /^Exact/ }).check();
+  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByRole("button", { name: "Place this name" }).click();
+
+  const detailLink = page.locator(".name-reading a", { hasText: `${TEST_PREFIX} Exact 长椅` });
+  await expect(detailLink).toHaveAttribute("href", /^\/place\/[0-9a-f-]+$/);
+  await detailLink.click();
+  await expect(page.getByRole("heading", { level: 1, name: `${TEST_PREFIX} Exact 长椅` })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("ここで待った。 A public memory.")).toBeVisible();
+
+  await page.evaluate(() => Object.defineProperty(navigator, "share", { configurable: true, value: undefined }));
+  await page.getByRole("button", { name: "Share this name" }).click();
+  await expect(page.getByText("Link copied.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Other names around here" })).toBeVisible();
+  const nearbyLinks = page.locator(".nearby-names li a");
+  expect(await nearbyLinks.count()).toBeLessThanOrEqual(8);
+  await expect(page.locator(".nearby-names")).not.toContainText(/popular|winner|duplicate|canonical/i);
+});
+
+test("Approximate creation sends only one shifted public point", async ({ page }) => {
+  let submitted: Record<string, unknown> | undefined;
+  await page.route("**/api/place-names", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    submitted = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: "99999999-9999-4999-8999-999999999999",
+        detailUrl: "/place/99999999-9999-4999-8999-999999999999",
+      }),
+    });
+  });
+
+  await enterMap(page);
+  await page.getByRole("button", { name: "Give a place another name" }).click();
+  await expect(page.getByRole("radio", { name: /^Approximate/ })).toBeChecked();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${TEST_PREFIX} Approximate`);
+  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByRole("button", { name: "Place this name" }).click();
+  await expect(page.locator(".name-reading")).toContainText(`${TEST_PREFIX} Approximate`);
+
+  expect(submitted).toBeTruthy();
+  expect(submitted).not.toHaveProperty("selectedPoint");
+  expect(submitted).not.toHaveProperty("selectedLatitude");
+  expect(submitted).not.toHaveProperty("selectedLongitude");
+  expect(submitted?.locationPrecision).toBe("Approximate");
+  const distance = haversineDistanceMetres(SINGAPORE, {
+    latitude: submitted?.displayLatitude as number,
+    longitude: submitted?.displayLongitude as number,
+  });
+  expect(distance).toBeGreaterThanOrEqual(80);
+  expect(distance).toBeLessThanOrEqual(150.000001);
+});
+
+test("validation, not-found, server-error retry, focus, and loading states are reachable", async ({ page }) => {
+  await enterMap(page);
+  await page.getByRole("button", { name: "Give a place another name" }).click();
+  await page.getByRole("button", { name: "Preview" }).click();
+  await expect(page.locator(".placement-error")).toHaveAttribute("role", "alert");
+
+  await page.goto("/place/not-a-valid-id");
+  await expect(page.getByRole("heading", { name: "This name is not here." })).toBeVisible();
+
+  let calls = 0;
+  await page.route("**/api/place-names/explore?**", async (route) => {
+    calls += 1;
+    if (calls === 1) return route.fulfill({ status: 500, body: "{}" });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [] }) });
+  });
+  await page.goto("/explore?mode=newest");
+  await expect(page.getByText("Listening for names…").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("No names are held in this view yet.").first()).toBeVisible();
+
+  let reachedInteractiveControl = false;
+  for (let index = 0; index < 5; index += 1) {
+    await page.keyboard.press("Tab");
+    reachedInteractiveControl = await page.evaluate(() =>
+      Boolean(document.activeElement?.matches("a,button,input,textarea,summary")),
+    );
+    if (reachedInteractiveControl) break;
+  }
+  expect(reachedInteractiveControl).toBe(true);
+});
+
+test("essential prototype text meets normal-text contrast", async ({ page }) => {
+  await enterMap(page);
+  expect(await contrastRatio(page, ".artwork-title")).toBeGreaterThanOrEqual(4.5);
+  expect(await contrastRatio(page, ".projected-name-layer button")).toBeGreaterThanOrEqual(4.5);
+
+  await page.goto("/explore?mode=newest");
+  await expect(page.locator(".explore-intro")).toBeVisible();
+  expect(await contrastRatio(page, ".explore-intro p")).toBeGreaterThanOrEqual(4.5);
+
+  await page.goto("/place/0d4be994-9481-4a36-bbc7-8e6d68be5011");
+  await expect(page.locator(".place-detail-kicker")).toBeVisible();
+  expect(await contrastRatio(page, ".place-detail-kicker")).toBeGreaterThanOrEqual(4.5);
+  expect(await contrastRatio(page, ".place-metadata")).toBeGreaterThanOrEqual(4.5);
+});

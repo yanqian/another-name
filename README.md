@@ -33,6 +33,8 @@ npm run dev
 npm run lint
 npm run typecheck
 npm run test
+npm run test:e2e:install
+npm run test:e2e
 npm run build
 npm run db:generate
 npm run db:migrate
@@ -68,3 +70,11 @@ repeated seed runs update the same eight records instead of creating duplicates.
 Keep local `.env` values in shell-compatible `KEY=value` form; root `./init.sh` exports them so Compose, the local PostgreSQL fallback, Prisma, and the smoke process use the same settings.
 
 `NEXT_PUBLIC_MAP_STYLE_URL` configures the MapLibre style. The checked-in default uses MapLibre demo tiles for local prototype traffic only; choose a production-capable provider and preserve its required attribution before any public launch. Set the value to `test` for the network-free deterministic background style used by local visual checks.
+
+## Prototype release boundary
+
+`./init.sh` installs the pinned Playwright Chromium runtime and runs the deterministic browser suite after the production build. Browser failures retain traces and screenshots under ignored `test-results/`; open the optional HTML report with `npx playwright show-report`.
+
+Sharing copies or invokes the URL of the locally running app. A recipient can open it only when they can reach the same host; this prototype does not publish a public URL. Before public launch, replace the demo map style with a production-capable provider while preserving all provider and MapLibre attribution.
+
+The local MVP deliberately excludes accounts, moderation and reports, abuse prevention, rate limiting, analytics, media storage, editing/deletion, production backups, and public deployment. See `docs/release-evaluation.md` for the verified art direction, accessibility surface, and release limitations.

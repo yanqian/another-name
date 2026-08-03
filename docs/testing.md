@@ -8,6 +8,8 @@ Project commands:
 - `npm run typecheck`: TypeScript without emission.
 - `npm run test`: deterministic Vitest unit and PostgreSQL integration suites.
 - `npm run build`: production Next.js build through the documented Webpack path, avoiding Turbopack's internal local-port requirement in restricted runners.
+- `npm run test:e2e:install`: install the pinned Playwright Chromium runtime.
+- `npm run test:e2e`: deterministic one-worker browser journeys against a local test-style app; failure traces and screenshots go to `test-results/`.
 - `scripts/smoke-app.sh`: production server and real `/api/health` HTTP check.
 
 The integration suite expects `DATABASE_URL` and an up-to-date local database; root `./init.sh` provides both before running it. Test-owned rows use distinctive names and are removed before and after the suite. Fixed seed IDs prove repeated seed execution remains at eight fictional records.
@@ -25,3 +27,5 @@ Placement tests verify the public-only payload boundary independently of React, 
 Detail-page tests render the React reading surface with Unicode and optional/empty variants, verify equal nearby links and the exact heading, and exercise both native-share and clipboard/error paths. Source contracts cover stable server loading, not-found/error boundaries, public-only map context, responsive layout, and keyboard focus treatment.
 
 Explore component tests exercise current-area, Newest, Random, Unicode story rendering, stable links, loading, empty, error, and retry behavior. Application tests prove the 40-item cap and public-detail projection; source contracts keep social and ranking mechanics out of Explore and About.
+
+Release Playwright tests use `NEXT_PUBLIC_MAP_STYLE_URL=test`, never live tiles. They clean their own distinctive database rows and cover seeded typography, map-to-text fallback, Exact publication/detail refresh/share/nearby, Approximate request privacy, Random, validation, not-found, loading/error/retry, focus, reduced motion, 390x844 responsive behavior, and browser-computed 4.5:1 contrast for essential normal-size text. One worker prevents database and route-interception races.

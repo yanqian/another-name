@@ -40,6 +40,10 @@ npm run typecheck
 npm run test
 npm run build
 
+echo "== Browser verification =="
+npm run test:e2e:install
+npm run test:e2e
+
 echo "== Application smoke test =="
 "$ROOT_DIR/scripts/smoke-app.sh"
 
