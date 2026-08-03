@@ -208,3 +208,23 @@ Project behavior must not be implemented inside `.agent-harness/examples/`.
 - F009 supplies cross-feature E2E evidence, responsive/accessibility hardening, and durable developer handoff needed to accept the MVP as a whole.
 
 These features are separate because they cross distinct runtime, persistence, privacy, API, map rendering, form interaction, page, accessibility, and verification boundaries. Each can fail or be evaluated without falsely completing the others.
+
+## 12. F001 Normalized Requirement
+
+Goal: Establish a fresh-checkout, locally runnable application skeleton that future product features can safely build on and that root `./init.sh` can recover and verify without manual setup steps.
+
+Scope included: A Next.js App Router application using TypeScript and Tailwind CSS; npm development, lint, type-check, unit-test, and production-build commands; a minimal HTTP health endpoint; PostgreSQL 17 through Docker Compose or the documented project-managed local fallback; Prisma configuration and an initial migration; `.env.example`; architecture boundaries for routes, domain/application logic, persistence, and MapLibre-specific UI; automated recovery and smoke documentation.
+
+Scope excluded: Place-name persistence and seeds, map rendering, submission behavior, exact or approximate coordinate logic, nearby discovery, detail pages, sharing, public deployment, accounts, editing, moderation, and all other product behavior assigned to F002–F009.
+
+Core flows: A developer checks out the repository and runs `./init.sh`; the script verifies the Harness, restores npm dependencies, makes PostgreSQL ready, generates Prisma artifacts, applies migrations, runs static and unit checks, builds the production application, starts it, requests `/api/health`, and exits successfully only when the endpoint returns the expected response. A developer can also run the documented individual npm and database commands while diagnosing a failure.
+
+Constraints: Setup must be idempotent and fail loudly; secrets must not be committed; PostgreSQL must be reproducible across machines; Docker Compose remains canonical while the Homebrew PostgreSQL fallback stays project-local; application behavior must live outside `.agent-harness/`; the restricted runner requires the documented Webpack production build path because Turbopack attempts an unavailable internal port bind; F001 must not implement later product features.
+
+Ambiguities or assumptions: Node.js 22 and npm are the pinned JavaScript runtime; PostgreSQL 17 is the local database version; port 55432 avoids common developer database conflicts; the health endpoint is sufficient core behavior for the skeleton; Docker may be installed without a running daemon, so a compatible Homebrew PostgreSQL 17 installation is an acceptable documented fallback; these assumptions can be revised by a later explicit requirement.
+
+Required capabilities: Node.js 22, npm, project dependencies from `package-lock.json`, either Docker Compose with a working daemon or Homebrew PostgreSQL 17, local process and loopback-port access for the production smoke server, Prisma CLI, and the configured AI Agent Harness provider for independent evaluation.
+
+Implementation paths: Root `package.json`, lockfile, TypeScript/Next.js/Tailwind/ESLint/Vitest configuration, `.env.example`, `compose.yaml`, `prisma/`, `src/app/`, `src/domain/`, architectural boundary documentation under `src/`, `tests/unit/`, `scripts/start-database.sh`, `scripts/smoke-app.sh`, root `init.sh`, `README.md`, and `docs/architecture.md` plus `docs/testing.md`.
+
+Verification surface: Repeated root `./init.sh` execution; `npm run lint`; `npm run typecheck`; `npm test`; `npm run build`; Prisma generation, migration deployment, and migration status; `docker compose config --quiet`; shell syntax checks; a real production HTTP request to `/api/health`; `git diff --check`; and cold-start Evaluator Agent inspection of the implementation and coding evidence.

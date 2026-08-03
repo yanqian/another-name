@@ -11,9 +11,9 @@
         "The project structure separates App Router surfaces, domain/application logic, persistence, and MapLibre-specific code without implementing product behavior in .agent-harness/examples.",
         "Fresh-checkout local setup and recovery commands are documented and verified by automated smoke coverage."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
       "last_error": "",
       "priority": "P0"
     },
@@ -33,7 +33,9 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P0",
-      "depends_on": ["F001"]
+      "depends_on": [
+        "F001"
+      ]
     },
     {
       "id": "F003",
@@ -51,7 +53,9 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P0",
-      "depends_on": ["F002"]
+      "depends_on": [
+        "F002"
+      ]
     },
     {
       "id": "F004",
@@ -69,7 +73,10 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P0",
-      "depends_on": ["F002", "F003"]
+      "depends_on": [
+        "F002",
+        "F003"
+      ]
     },
     {
       "id": "F005",
@@ -87,7 +94,9 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P0",
-      "depends_on": ["F004"]
+      "depends_on": [
+        "F004"
+      ]
     },
     {
       "id": "F006",
@@ -105,7 +114,10 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P0",
-      "depends_on": ["F004", "F005"]
+      "depends_on": [
+        "F004",
+        "F005"
+      ]
     },
     {
       "id": "F007",
@@ -123,7 +135,10 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P1",
-      "depends_on": ["F004", "F005"]
+      "depends_on": [
+        "F004",
+        "F005"
+      ]
     },
     {
       "id": "F008",
@@ -141,7 +156,9 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P1",
-      "depends_on": ["F004"]
+      "depends_on": [
+        "F004"
+      ]
     },
     {
       "id": "F009",
@@ -159,7 +176,16 @@
       "attempts": 0,
       "last_error": "",
       "priority": "P1",
-      "depends_on": ["F001", "F002", "F003", "F004", "F005", "F006", "F007", "F008"]
+      "depends_on": [
+        "F001",
+        "F002",
+        "F003",
+        "F004",
+        "F005",
+        "F006",
+        "F007",
+        "F008"
+      ]
     }
   ]
 }

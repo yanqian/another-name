@@ -1,2 +1,13 @@
 .agent-harness/agent-provider.json
 
+node_modules/
+.next/
+coverage/
+.env
+.env.local
+.env.*.local
+!.env.example
+.runtime/
+src/generated/prisma/
+*.tsbuildinfo
+*.log
