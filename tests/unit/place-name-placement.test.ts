@@ -65,6 +65,13 @@ describe("PlaceNamePlacement component contract", () => {
   it("requires deliberate entry and explains both privacy modes", () => {
     expect(mapSource).toContain("Give a place another name");
     expect(mapSource).toContain("placement-crosshair");
+    expect(mapSource).toContain('type PlacementStage = "idle" | "selecting" | "writing"');
+    expect(mapSource).toContain("Use this place");
+    expect(mapSource).toContain('placementStage === "selecting"');
+    expect(mapSource).toContain('placementStage === "writing"');
+    expect(mapSource).toContain("mapRef.current?.getCenter()");
+    expect(mapSource).toContain("setConfirmedPoint");
+    expect(mapSource).toContain("selectedPoint={confirmedPoint}");
     expect(source).toContain('useState<LocationPrecision>("Approximate")');
     expect(source).toContain("80–150 metres");
     expect(source).toContain("original point is not sent or saved");

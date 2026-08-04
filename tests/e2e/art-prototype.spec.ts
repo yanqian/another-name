@@ -79,12 +79,32 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
     await page.getByRole("button", { name: "Enter the map" }).click();
   }
   await expect(page.getByRole("button", { name: "Give a place another name" })).toBeVisible();
+  await page.getByRole("button", { name: "Give a place another name" }).click();
+  await expect(page.getByRole("region", { name: "Choose the place" })).toBeVisible();
+  await expect(page.locator(".placement-crosshair")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use this place" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveCount(0);
+  const crosshairBox = await page.locator(".placement-crosshair").boundingBox();
+  const selectionBox = await page.getByRole("region", { name: "Choose the place" }).boundingBox();
+  expect(crosshairBox).toBeTruthy();
+  expect(selectionBox).toBeTruthy();
+  expect(selectionBox!.y).toBeGreaterThan(crosshairBox!.y + crosshairBox!.height);
+  expect(selectionBox!.y + selectionBox!.height).toBeLessThanOrEqual(844 - 48);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("region", { name: "Choose the place" })).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Give a place another name" }).click();
+  await page.getByRole("button", { name: "Use this place" }).click();
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+  await expect(page.locator(".placement-crosshair")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("Exact creation refreshes a stable detail page, shares locally, and keeps nearby names equal", async ({ page }) => {
   await enterMap(page);
   await page.getByRole("button", { name: "Give a place another name" }).click();
+  await page.getByRole("button", { name: "Use this place" }).click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${TEST_PREFIX} Exact 长椅`);
   await page.getByRole("textbox", { name: /Story/ }).fill("ここで待った。 A public memory.");
   await page.getByRole("radio", { name: /^Exact/ }).check();
@@ -124,6 +144,7 @@ test("Approximate creation sends only one shifted public point", async ({ page }
 
   await enterMap(page);
   await page.getByRole("button", { name: "Give a place another name" }).click();
+  await page.getByRole("button", { name: "Use this place" }).click();
   await expect(page.getByRole("radio", { name: /^Approximate/ })).toBeChecked();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${TEST_PREFIX} Approximate`);
   await page.getByRole("button", { name: "Preview" }).click();
@@ -146,6 +167,7 @@ test("Approximate creation sends only one shifted public point", async ({ page }
 test("validation, not-found, server-error retry, focus, and loading states are reachable", async ({ page }) => {
   await enterMap(page);
   await page.getByRole("button", { name: "Give a place another name" }).click();
+  await page.getByRole("button", { name: "Use this place" }).click();
   await page.getByRole("button", { name: "Preview" }).click();
   await expect(page.locator(".placement-error")).toHaveAttribute("role", "alert");
 

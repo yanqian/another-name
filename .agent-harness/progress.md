@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 through F009 are complete and independently accepted. The local art prototype now has deterministic Playwright Chromium journeys across seeded map browsing, both creation modes, request privacy, detail refresh/share/nearby, Random, mobile, error/accessibility states, and computed readable contrast. Final release limits and visual evaluation are documented; F009's accepted evidence is recorded in `runs/20260803T084244Z-F009-evaluation.md`.
+F001 through F010 are complete and independently accepted. Placement now enters a map-first selection step with a visible centre crosshair, Cancel and Use this place actions, and snapshots the map centre before the existing form appears. F010's accepted evidence is recorded in `runs/20260804T153700Z-F010-evaluation.md`.
 
-Root `./init.sh` is the project recovery contract. Repeated idempotent F009 runs completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 56 application tests, production build, five Playwright journeys, and the HTTP smoke check.
+Root `./init.sh` is the project recovery contract. The F010 coding and cold-evaluation runs completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 56 application tests, production build, five Playwright journeys, and the HTTP smoke check.
 
 ## Last Completed Feature
 
-F009 — Verify and document the complete art prototype.
+F010 — Separate map selection from name entry.
 
 ## Next Feature
 
-All accepted MVP features F001–F009 are complete. New work should begin with a newly normalized requirement and appended feature entry rather than silently expanding a completed feature.
+All accepted features F001–F010 are complete. New work should begin with a newly normalized requirement and appended feature entry rather than silently expanding a completed feature.
 
 ## Known Issues
 
@@ -39,3 +39,4 @@ All accepted MVP features F001–F009 are complete. New work should begin with a
 12. F007 coding evidence is recorded in `runs/20260803T074616Z-F007-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T074844Z-F007-evaluation.md`.
 13. F008 coding evidence is recorded in `runs/20260803T080209Z-F008-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T080445Z-F008-evaluation.md`.
 14. F009 coding evidence is recorded in `runs/20260803T083346Z-F009-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T084244Z-F009-evaluation.md`. The first evaluation required durable readable-contrast proof; Playwright now composites computed backgrounds and enforces at least 4.5:1 for essential prototype text.
+15. F010 coding evidence is recorded in `runs/20260804T072925Z-F010-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260804T153700Z-F010-evaluation.md`. The responsive browser journey proves the form is absent during selection, Cancel exits without opening it, Use this place gates the form, the crosshair does not overlap the selection panel, and Exact/Approximate journeys continue through the new step.

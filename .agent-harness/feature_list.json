@@ -186,6 +186,29 @@
         "F007",
         "F008"
       ]
+    },
+    {
+      "id": "F010",
+      "title": "Separate map selection from name entry",
+      "description": "Repair the responsive placement journey so visitors visibly pan and confirm the centre-crosshair point before the name form can cover the map or capture a coordinate.",
+      "acceptance": [
+        "Give a place another name first enters a dedicated desktop/mobile selection step where the map remains visible and operable beneath a fixed centre crosshair, with concise instructions plus Cancel and Use this place actions.",
+        "The name form is absent until Use this place is activated; confirmation snapshots the current map centre, removes the crosshair and selection controls, and opens the existing write/privacy flow with a coordinate that cannot drift afterward.",
+        "Cancelling selection returns to ordinary browsing without creating a record, while existing Exact and Approximate privacy, validation, preview, retry, and single-submit behavior remains unchanged after confirmation.",
+        "Responsive styling at 390x844 keeps the map, crosshair, and both selection actions visible and touch-usable without the form obscuring the point, with semantic controls and visible keyboard focus.",
+        "Automated source/component and Playwright coverage proves the form gating, mobile selection state, confirmation transition, coordinate snapshot boundary, and continued Exact/Approximate creation journeys including Approximate public-only request payloads."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F003",
+        "F005",
+        "F006",
+        "F009"
+      ]
     }
   ]
 }

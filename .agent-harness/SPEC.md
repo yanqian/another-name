@@ -388,3 +388,25 @@ Required capabilities: Node/npm recovery, PostgreSQL 17, all F001–F008 applica
 Implementation paths: `playwright.config.ts`; `tests/e2e/`; root package scripts, lockfile, `.gitignore`, and `init.sh`; `README.md`, `docs/testing.md`, `docs/architecture.md`, and `docs/release-evaluation.md`; existing deterministic map fixture and application routes; Harness coding/evaluation run records.
 
 Verification surface: `npm run test:e2e:install`; `npm run test:e2e`; Playwright assertions and failure traces/screenshots; 390x844 viewport; source and runtime accessibility checks; `npm run lint`; `npm run typecheck`; full Vitest including PostgreSQL integration; `npm run build`; real health smoke; two repeatable `./init.sh` runs when practical; `git diff --check`; manual visual evidence note; and separate cold-start Evaluator Agent acceptance.
+
+## 20. F010 Normalized Requirement
+
+Goal: Make place selection visibly understandable and operable on mobile and desktop by separating map-point selection from the name form, so the form never hides the crosshair before the visitor confirms the place.
+
+Scope included: A dedicated selection step entered from “Give a place another name”; a fully visible and pannable map beneath a fixed centre crosshair; quiet instructions plus explicit Cancel and “Use this place” actions; coordinate capture only when the visitor confirms; transition into the existing write, privacy, preview, and submission flow after confirmation; responsive styling; and durable browser/source coverage at 390px and desktop widths.
+
+Scope excluded: Map-provider or fallback changes, address search, GPS/geolocation, draggable markers, reverse geocoding, coordinate text display, form redesign, new privacy rules, detail-card changes, Explore/About changes, editing an already published name, and unrelated visual polish.
+
+Core flows: A visitor dismisses or bypasses the artwork statement by selecting “Give a place another name,” sees the map and centre crosshair without the form, pans or zooms until the intended point sits beneath the crosshair, and chooses “Use this place.” The current map centre is snapshotted as the confirmed coordinate, the crosshair and selection controls leave, and the existing name form opens using that fixed coordinate. Cancel exits without creating anything. Exact and Approximate submission behavior remains unchanged after confirmation.
+
+Constraints: Normal map taps never create; the selection step must leave enough of the map visible and interactive at 390x844; the fixed crosshair is present only while choosing the point; the form must not render before confirmation; the confirmed coordinate must not drift when the map later moves; selection controls use semantic buttons, visible focus, concise English-first copy, and restrained artwork styling; existing public-coordinate privacy and double-submission guarantees must remain intact.
+
+Ambiguities or assumptions: “Use this place” is the accepted quiet confirmation wording; selection starts at the current map centre; the map remains usable through pointer, touch, zoom controls, and keyboard behavior already provided by MapLibre; cancelling from selection returns to ordinary browse mode; changing the place after the form opens is out of scope for this focused repair and can be reconsidered during later acceptance.
+
+Required capabilities: Existing F003 privacy transformation, F005 MapLibre map state, F006 creation form and payload flow, responsive CSS, the deterministic test map style, Vitest source/component contracts, Playwright Chromium, and the existing local PostgreSQL recovery environment.
+
+Implementation paths: `src/components/map/PlaceNameMap.tsx` for explicit selecting/confirmed state and coordinate snapshotting; `src/app/globals.css` for the unobtrusive selection controls and mobile map visibility; existing creation tests under `tests/unit/` and `tests/e2e/art-prototype.spec.ts`; testing documentation only if the durable command surface changes.
+
+Verification surface: Source/component contracts prove the form is gated behind confirmation and the coordinate is snapshotted; Playwright verifies that 390x844 entry shows the map, crosshair, Cancel, and “Use this place” while the form is absent, then shows the form only after confirmation; existing Exact and Approximate journeys continue through the new step and preserve public-only payload behavior; lint, type checking, focused and full tests, production build, root `./init.sh`, `git diff --check`, and separate cold-start Evaluator Agent evidence.
+
+Decomposition decision: This remains one feature because it is a single coherent repair to the location-selection boundary, uses one frontend/browser verification surface, and has no independent backend, infrastructure, or unrelated product behavior that could be accepted separately.

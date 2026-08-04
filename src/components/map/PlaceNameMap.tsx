@@ -29,6 +29,7 @@ const LABEL_LAYER_IDS = LABEL_MIN_ZOOMS.map(
 const SINGAPORE: [number, number] = [103.851959, 1.29027];
 
 type LoadState = "loading" | "ready" | "empty" | "error";
+type PlacementStage = "idle" | "selecting" | "writing";
 
 export function PlaceNameMap() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,8 +46,12 @@ export function PlaceNameMap() {
   >([]);
   const [statementVisible, setStatementVisible] = useState(true);
   const [retry, setRetry] = useState(0);
-  const [placing, setPlacing] = useState(false);
+  const [placementStage, setPlacementStage] = useState<PlacementStage>("idle");
   const [selectedPoint, setSelectedPoint] = useState<Coordinate>({
+    latitude: SINGAPORE[1],
+    longitude: SINGAPORE[0],
+  });
+  const [confirmedPoint, setConfirmedPoint] = useState<Coordinate>({
     latitude: SINGAPORE[1],
     longitude: SINGAPORE[0],
   });
@@ -216,11 +221,19 @@ export function PlaceNameMap() {
   const beginPlacement = () => {
     setStatementVisible(false);
     setSelected(null);
-    setPlacing(true);
+    setPlacementStage("selecting");
+  };
+
+  const confirmPlacement = () => {
+    const center = mapRef.current?.getCenter();
+    setConfirmedPoint(center
+      ? { latitude: center.lat, longitude: center.lng }
+      : selectedPoint);
+    setPlacementStage("writing");
   };
 
   return (
-    <main className="map-artwork">
+    <main className="map-artwork" data-placement-step={placementStage}>
       <div
         ref={containerRef}
         className="map-canvas"
@@ -255,12 +268,26 @@ export function PlaceNameMap() {
         </nav>
       </header>
 
-      {placing && <div className="placement-crosshair" aria-hidden="true"><span /></div>}
+      {placementStage === "selecting" && (
+        <>
+          <div className="placement-crosshair" aria-hidden="true"><span /></div>
+          <section className="placement-selection" aria-label="Choose the place">
+            <div>
+              <p className="placement-kicker">Choose the place</p>
+              <p>Move the map until the crosshair rests on the point you mean.</p>
+            </div>
+            <div className="placement-selection-actions">
+              <button type="button" onClick={() => setPlacementStage("idle")}>Cancel</button>
+              <button type="button" onClick={confirmPlacement}>Use this place</button>
+            </div>
+          </section>
+        </>
+      )}
 
-      {placing && (
+      {placementStage === "writing" && (
         <PlaceNamePlacement
-          selectedPoint={selectedPoint}
-          onCancel={() => setPlacing(false)}
+          selectedPoint={confirmedPoint}
+          onCancel={() => setPlacementStage("idle")}
           onPlaced={(item) => {
             const label: PublicPlaceNameLabel = {
               id: item.id,
@@ -276,7 +303,7 @@ export function PlaceNameMap() {
             ]);
             updateSource(nextGroups);
             setSelected(nextGroups.find((group) => group.names.some(({ id }) => id === item.id)) ?? null);
-            setPlacing(false);
+            setPlacementStage("idle");
           }}
         />
       )}
@@ -290,7 +317,7 @@ export function PlaceNameMap() {
         </section>
       )}
 
-      <div className="map-status" aria-live="polite">
+      {placementStage === "idle" && <div className="map-status" aria-live="polite">
         {loadState === "loading" && "Listening for names…"}
         {loadState === "empty" && "No names are held in this view yet."}
         {loadState === "error" && (
@@ -301,9 +328,9 @@ export function PlaceNameMap() {
             </button>
           </>
         )}
-      </div>
+      </div>}
 
-      {selected && (
+      {placementStage === "idle" && selected && (
         <aside className="name-reading" aria-label="Selected community names">
           <button className="reading-close" type="button" onClick={() => setSelected(null)} aria-label="Close">
             ×
@@ -317,7 +344,7 @@ export function PlaceNameMap() {
         </aside>
       )}
 
-      <details className="names-in-view">
+      {placementStage === "idle" && <details className="names-in-view">
         <summary>{visibleNames.length} names in view</summary>
         <div>
           {visibleNames.map((name) => (
@@ -332,7 +359,7 @@ export function PlaceNameMap() {
             </button>
           ))}
         </div>
-      </details>
+      </details>}
     </main>
   );
 }

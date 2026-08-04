@@ -65,7 +65,7 @@ export function PlaceNamePlacement({ selectedPoint, onCancel, onPlaced }: Props)
     <aside className="placement-panel" aria-label="Give a place another name">
       {step === "write" ? (
         <form onSubmit={review} noValidate>
-          <p className="placement-kicker">The crosshair marks the place</p>
+          <p className="placement-kicker">Place confirmed</p>
           <h1>Give this place another name</h1>
           <p>Meaningful, random, serious, absurd, or unexplained names are all complete.</p>
           <label>Name <input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required autoFocus /></label>
