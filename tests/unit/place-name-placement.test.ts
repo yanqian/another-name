@@ -61,6 +61,10 @@ describe("PlaceNamePlacement component contract", () => {
     new URL("../../src/components/map/PlaceNameMap.tsx", import.meta.url),
     "utf8",
   );
+  const locationControlSource = readFileSync(
+    new URL("../../src/components/map/PlacementLocationControl.tsx", import.meta.url),
+    "utf8",
+  );
 
   it("requires deliberate entry and explains both privacy modes", () => {
     expect(mapSource).toContain("Give a place another name");
@@ -84,5 +88,19 @@ describe("PlaceNamePlacement component contract", () => {
     expect(source).toContain("if (submitting) return");
     expect(source).toContain('role="alert"');
     expect(source).toContain("setSubmitting(false)");
+  });
+
+  it("requests one device position only after Locate me and preserves manual confirmation", () => {
+    expect(locationControlSource).toContain("Locate me");
+    expect(locationControlSource).toContain("navigator.geolocation.getCurrentPosition(");
+    expect(locationControlSource).toContain("PLACEMENT_GEOLOCATION_OPTIONS");
+    expect(locationControlSource).not.toContain("watchPosition(");
+    expect(mapSource).toContain("map.jumpTo(nextView)");
+    expect(mapSource).toContain("map.flyTo({ ...nextView, essential: false })");
+    expect(locationControlSource.indexOf("navigator.geolocation.getCurrentPosition(")).toBeGreaterThan(
+      locationControlSource.indexOf("const locate = () =>"),
+    );
+    expect(mapSource).toContain("const confirmPlacement = () =>");
+    expect(mapSource).toContain("mapRef.current?.getCenter()");
   });
 });

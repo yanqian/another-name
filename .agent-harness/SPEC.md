@@ -476,3 +476,47 @@ Implementation paths: `src/components/map/PlaceNameMap.tsx` for removal of the d
 Verification surface: Focused Vitest assertions prove the full map contains no timeout-driven `map.setStyle(TEST_MAP_STYLE)`, `isStyleLoaded()` fallback, or live mutation of projected-label mode while preserving explicit `test` selection and initialization-time OneMap projected labels; existing provider and map component tests pass; lint, type checking, full Vitest, production build, deterministic Playwright, root `./init.sh`, and `git diff --check` pass; a production server using `onemap-grey` retains OneMap attribution and visible community labels over roads/coastline after at least 5.5 seconds without switching styles; separate cold-start Evaluator Agent evidence accepts F013.
 
 Decomposition decision: This remains one feature because it is one coherent lifecycle repair in the full-map frontend with one regression and browser-verification surface. A future user-facing provider-outage treatment would have independent behavior and is intentionally excluded.
+
+## 24. F014 Normalized Requirement
+
+Goal: Let a visitor explicitly centre the placement crosshair near the device's current position so choosing a meaningful Singapore location usually requires only a small map adjustment on either phone or computer.
+
+Scope included: A restrained “Locate me” action visible only during the existing choose-place step; browser Geolocation API acquisition after that explicit action; locating, success, unsupported, denied, unavailable, timeout, inaccurate, and outside-Singapore feedback; accuracy-aware MapLibre movement that respects reduced-motion preferences; continued centre-crosshair dragging and explicit “Use this place” confirmation; desktop/mobile behavior; privacy and interaction tests.
+
+Scope excluded: Automatic permission prompts on page load or placement entry, continuous position watching, background location, route tracking, address search, reverse geocoding, IP geolocation, a stored submission/location history, persistence or API changes, an accuracy circle, device-orientation features, expanding the artwork beyond Singapore, and satellite imagery.
+
+Core flows: A visitor enters choose-place mode and may continue panning manually without granting location access. If the visitor activates “Locate me,” the browser requests one current position. While waiting, the control exposes a non-blocking locating state. A usable Singapore result moves the map beneath the fixed crosshair at an accuracy-appropriate zoom, states the approximate browser-reported accuracy, and leaves the visitor free to drag before selecting “Use this place.” Permission denial, unsupported browsers, timeout, unavailable coordinates, an invalid result, or a result outside OneMap's Singapore coverage leaves the map at its previous position and presents concise retryable guidance without blocking manual placement.
+
+Constraints: Location access is initiated only by the visitor's explicit action; use `navigator.geolocation.getCurrentPosition` rather than continuous watching; request high accuracy with a finite timeout and bounded cached-position age; never send, log, persist, or place raw device coordinates merely because acquisition succeeded; only the map centre explicitly confirmed by “Use this place” enters the existing transient Exact/Approximate flow, and Approximate continues to transmit only its generated public offset; do not describe browser location as exact; validate finite coordinate and accuracy values; keep OneMap's Singapore coverage boundary; preserve MapLibre attribution, community labels, selection cancellation, keyboard focus, reduced motion, and mobile touch usability.
+
+Ambiguities or assumptions: The action label is “Locate me”; permission is not preflighted through the Permissions API because browser support differs and the Geolocation callback is authoritative; `enableHighAccuracy: true`, a ten-second timeout, and a one-minute maximum age are suitable defaults; results at or below roughly 100 metres may zoom closely while less accurate results use a wider view and show their reported uncertainty; a result outside the supported Singapore bounds is not applied; HTTPS is required in deployed environments while loopback remains suitable for local acceptance; browser-reported accuracy is an estimate, not a guarantee.
+
+Required capabilities: Browser Geolocation API in a secure context, the existing MapLibre map reference and centre-crosshair placement state, a deterministic navigator mock for component tests, Playwright geolocation/context permissions for browser verification, and the existing network-free test map style.
+
+Implementation paths: `src/components/map/PlaceNameMap.tsx` for acquisition and map movement; a small project-owned location helper if validation, error mapping, bounds, or zoom policy benefits from isolation; `src/app/globals.css` for quiet responsive status/action treatment; focused component/unit tests under `tests/`; the existing Playwright placement journey for a granted-location path and manual fallback; architecture/testing documentation; and Harness run evidence.
+
+Verification surface: Unit tests cover result validation, Singapore bounds, accuracy display/zoom policy, and error copy where extracted; component tests mock success, denial, timeout, unsupported API, retry, no automatic acquisition, and no transition to writing until explicit confirmation; Playwright grants deterministic desktop/mobile coordinates and proves the crosshair-centred map remains draggable before “Use this place”; existing Approximate public-only payload evidence remains green; lint, type checking, production build, full root `./init.sh`, `git diff --check`, and separate cold-start Evaluator Agent evidence pass.
+
+Decomposition decision: Device-assisted placement is one independently valuable frontend behavior with no server or persistence change, so acquisition, feedback, map movement, and regression coverage remain one F014 feature. Satellite imagery has a separate provider, credential, licensing, visual-design, and verification boundary and is therefore deferred as F015.
+
+## 25. F015 Normalized Requirement (Deferred)
+
+Goal: Offer MapTiler satellite imagery as an optional richer real-world context while retaining OneMap Grey as the quiet authoritative map and community names as the artwork's primary layer.
+
+Scope included: A user-visible Map/Satellite choice; OneMap Grey as the map option; a MapTiler Satellite raster or compatible style rendered through the existing MapLibre boundary; a subdued visual treatment that preserves community-name legibility; satellite availability during placement; required MapTiler attribution; configuration through an uncommitted API key; deterministic no-network tests; and usage/error fallback that leaves OneMap available.
+
+Scope excluded: Implementation during F014, committing a MapTiler credential, Google Maps tiles or renderer migration, satellite search or analytics, offline imagery, imagery storage or caching, removing OneMap, presenting imagery as live, and making satellite access a prerequisite for manual placement.
+
+Core flows: A visitor browses the existing OneMap Grey view and may explicitly switch to Satellite for richer physical context, particularly while choosing a place. Community names, crosshair selection, controls, and attribution remain above the imagery. If credentials are absent or imagery cannot load, OneMap remains usable and the visitor can continue without satellite access.
+
+Constraints: Use MapTiler under the plan and attribution terms applicable at implementation time; keep secrets out of git and client configuration limited to a provider-restricted public key; retain provider attribution; preserve typographic contrast through tested overlays or style adjustments; never fetch unofficial Google tiles; do not claim imagery is current or real time; automated tests must not consume live MapTiler quota.
+
+Ambiguities or assumptions: MapTiler is the accepted first provider to evaluate because it fits the existing MapLibre renderer; exact style, imagery quality over Singapore, plan, key restrictions, toggle persistence, and whether placement should default to Satellite require confirmation at implementation time; commercial licensing is deferred until intended public use is known.
+
+Required capabilities: A MapTiler account and appropriately restricted API key, current provider documentation and licensing review, live network access for manual visual evaluation, MapLibre-compatible style or raster endpoints, deterministic test fixtures, and budget/quota awareness.
+
+Implementation paths: The existing map-style adapter and map components, environment examples and provider documentation, restrained toggle/status styling, focused provider and accessibility contracts, deterministic Playwright coverage, and captured live visual evidence.
+
+Verification surface: Provider configuration and secret-safety contracts; visible and correct attribution; toggle, fallback, label contrast, selection, desktop/mobile, and reduced-motion checks; deterministic network-free tests; live Singapore visual comparison before acceptance; full root recovery and independent Evaluator evidence.
+
+Decomposition decision: F015 remains pending and must not be selected in the current implementation run. It is separate from F014 because external imagery credentials, licensing, quota, attribution, and visual competition can be evaluated independently from browser device positioning.

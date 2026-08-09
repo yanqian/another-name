@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 through F013 are complete and independently accepted. The destructive four-second live-style replacement is removed, OneMap remains configured while tiles load, and projected community labels are selected at initialization for the project-owned raster style. Application recovery validates `demo`/`real`, fictional seeds are explicitly demo-only, and all database-mutating verification uses a separate test database. OneMap search/reverse geocoding, batch import, identity, moderation, submission records, and lifecycle states remain deferred.
+F001 through F014 are complete and independently accepted. The choose-place step requests one browser position only after **Locate me**, validates accuracy and Singapore coverage, moves the fixed-crosshair map, preserves drag and explicit confirmation, and does not add a transport or persistence path for raw device coordinates. F015 records MapTiler as the accepted future satellite provider direction and is explicitly deferred until later credential/licensing and visual-default confirmation. The destructive four-second live-style replacement is removed, OneMap remains configured while tiles load, and projected community labels are selected at initialization for the project-owned raster style. Application recovery validates `demo`/`real`, fictional seeds are explicitly demo-only, and all database-mutating verification uses a separate test database. OneMap search/reverse geocoding, batch import, identity, moderation, submission records, and lifecycle states remain deferred.
 
-Root `./init.sh` is the project recovery contract. The F013 coding and cold-evaluation runs completed with exit code 0, including Harness verification, npm recovery, separate application/test PostgreSQL readiness, Prisma generation/migrations, profile-aware demo seeding, lint, type checking, 61 application tests, production build, five Playwright journeys, and the HTTP smoke check.
+Root `./init.sh` is the project recovery contract. The F014 coding recovery completed with exit code 0, including Harness verification, npm recovery, separate application/test PostgreSQL readiness, Prisma generation/migrations, profile-aware demo seeding, lint, type checking, 68 application tests, production build, six Playwright journeys, and the HTTP smoke check.
 
 ## Last Completed Feature
 
-F013 — Keep OneMap visible after delayed tile loading.
+F014 — Locate the placement map near the visitor.
 
 ## Next Feature
 
-All accepted features F001–F013 are complete. New work should begin with a newly normalized requirement.
+F015 — Offer optional MapTiler satellite context, explicitly deferred by the user. Do not implement until resumed and the remaining provider choices are confirmed.
 
 ## Known Issues
 
@@ -28,7 +28,7 @@ All accepted features F001–F013 are complete. New work should begin with a new
 
 1. Follow root `AGENTS.md`: read this file and `feature_list.json`, inspect Git history, then run `./init.sh`.
 2. Work exactly one feature through the orchestrator-first flow. For interactive work from the project root, prefer `make -C .agent-harness work-fast`.
-3. There is no remaining planned feature. Normalize and decompose any new requirement before adding work.
+3. F014 is accepted. F015 is planned but deferred; do not select it until the user explicitly resumes satellite work.
 4. Keep all application code and tests in project-owned root paths, never in `.agent-harness/examples/`.
 5. Before real orchestrator execution, preflight the configured provider and treat any permission failure as a capability gap.
 6. F001 coding evidence is recorded in `runs/20260803T034100Z-F001-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T035134Z-F001-evaluation.md`.
@@ -46,3 +46,4 @@ All accepted features F001–F013 are complete. New work should begin with a new
 18. F012 fast coding evidence is recorded in `runs/20260804T091111Z-F012-work-fast-coding.md`. It captures shell contracts, an actual zero-row real-profile migration against a temporary PostgreSQL database, isolated test-database recovery, 60 application tests, five Playwright journeys, build, and smoke evidence.
 19. F012 accepted evaluator evidence is recorded in `runs/20260804T091357Z-F012-evaluation.md`.
 20. F013 fast coding evidence is recorded in `runs/20260804T101743Z-F013-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260804T102042Z-F013-evaluation.md`.
+21. F014 fast coding evidence is recorded in `runs/20260809T160012Z-F014-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260809T160311Z-F014-evaluation.md`.

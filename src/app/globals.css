@@ -194,6 +194,24 @@ button {
 
 .placement-selection p { margin: 0.3rem 0 0; line-height: 1.35; }
 .placement-selection .placement-kicker { margin: 0; }
+.placement-location { display: flex; align-items: baseline; gap: 0.65rem; margin-top: 0.65rem; }
+.placement-location button {
+  flex: 0 0 auto;
+  padding: 0.3rem 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  color: #4c3526;
+  cursor: pointer;
+  font: 0.75rem/1.3 ui-sans-serif, system-ui, sans-serif;
+}
+.placement-location button:disabled { cursor: wait; opacity: 0.6; }
+.placement-location .placement-location-status {
+  margin: 0;
+  color: #65584d;
+  font: 0.7rem/1.35 ui-sans-serif, system-ui, sans-serif;
+}
+.placement-location .placement-location-status.is-error { color: #7b2f25; }
 .placement-selection-actions { display: flex; gap: 1rem; white-space: nowrap; }
 .placement-selection-actions button {
   padding: 0.5rem 0;
@@ -602,6 +620,12 @@ body {
 
   .placement-selection-actions {
     justify-content: space-between;
+  }
+
+  .placement-location {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
   }
 
   .explore-page,

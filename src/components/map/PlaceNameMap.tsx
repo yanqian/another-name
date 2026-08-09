@@ -20,6 +20,8 @@ import {
   resolveMapStyle,
   usesProjectedNameLabels,
 } from "@/components/map/map-style";
+import type { PlacementLocation } from "@/components/map/placement-geolocation";
+import { PlacementLocationControl } from "@/components/map/PlacementLocationControl";
 import { PlaceNamePlacement } from "@/components/place-names/PlaceNamePlacement";
 import type { Coordinate } from "@/domain/locations/public-location";
 
@@ -214,6 +216,24 @@ export function PlaceNameMap() {
     setPlacementStage("selecting");
   };
 
+  const cancelPlacement = () => {
+    setPlacementStage("idle");
+  };
+
+  const moveToDeviceLocation = (location: PlacementLocation) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const nextView = {
+      center: [location.longitude, location.latitude] as [number, number],
+      zoom: location.zoom,
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      map.jumpTo(nextView);
+    } else {
+      map.flyTo({ ...nextView, essential: false });
+    }
+  };
+
   const confirmPlacement = () => {
     const center = mapRef.current?.getCenter();
     setConfirmedPoint(center
@@ -265,9 +285,10 @@ export function PlaceNameMap() {
             <div>
               <p className="placement-kicker">Choose the place</p>
               <p>Move the map until the crosshair rests on the point you mean.</p>
+              <PlacementLocationControl onLocated={moveToDeviceLocation} />
             </div>
             <div className="placement-selection-actions">
-              <button type="button" onClick={() => setPlacementStage("idle")}>Cancel</button>
+              <button type="button" onClick={cancelPlacement}>Cancel</button>
               <button type="button" onClick={confirmPlacement}>Use this place</button>
             </div>
           </section>

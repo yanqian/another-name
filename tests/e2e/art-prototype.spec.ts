@@ -83,6 +83,7 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   await expect(page.getByRole("region", { name: "Choose the place" })).toBeVisible();
   await expect(page.locator(".placement-crosshair")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Locate me" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Use this place" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveCount(0);
   const crosshairBox = await page.locator(".placement-crosshair").boundingBox();
@@ -99,6 +100,57 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
   await expect(page.locator(".placement-crosshair")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("explicit device location centres the crosshair and still requires a draggable confirmation", async ({ page, context }) => {
+  const deviceLocation = { latitude: 1.3521, longitude: 103.8198, accuracy: 25 };
+  await context.grantPermissions(["geolocation"], { origin: "http://127.0.0.1:3200" });
+  await context.setGeolocation(deviceLocation);
+
+  let submitted: Record<string, unknown> | undefined;
+  await page.route("**/api/place-names", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    submitted = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: "88888888-8888-4888-8888-888888888888",
+        detailUrl: "/place/88888888-8888-4888-8888-888888888888",
+      }),
+    });
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterMap(page);
+  await page.getByRole("button", { name: "Give a place another name" }).click();
+  expect(submitted).toBeUndefined();
+
+  await page.getByRole("button", { name: "Locate me" }).click();
+  await expect(page.getByRole("status")).toContainText("about ±25 m");
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveCount(0);
+  expect(submitted).toBeUndefined();
+
+  const mapBox = await page.locator(".map-canvas").boundingBox();
+  expect(mapBox).toBeTruthy();
+  const startX = mapBox!.x + mapBox!.width / 2;
+  const startY = mapBox!.y + mapBox!.height / 2;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 45, startY, { steps: 5 });
+  await page.mouse.up();
+
+  await page.getByRole("button", { name: "Use this place" }).click();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${TEST_PREFIX} Located`);
+  await page.getByRole("radio", { name: /^Exact/ }).check();
+  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByRole("button", { name: "Place this name" }).click();
+
+  expect(submitted?.locationPrecision).toBe("Exact");
+  expect(submitted).not.toHaveProperty("deviceLocation");
+  expect(submitted).not.toHaveProperty("accuracy");
+  expect(submitted?.displayLatitude).toBeCloseTo(deviceLocation.latitude, 3);
+  expect(submitted?.displayLongitude).not.toBe(deviceLocation.longitude);
 });
 
 test("Exact creation refreshes a stable detail page, shares locally, and keeps nearby names equal", async ({ page }) => {

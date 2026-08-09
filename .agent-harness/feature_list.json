@@ -271,6 +271,48 @@
       "depends_on": [
         "F011"
       ]
+    },
+    {
+      "id": "F014",
+      "title": "Locate the placement map near the visitor",
+      "description": "Add an explicit, privacy-preserving browser geolocation action that moves the existing Singapore centre-crosshair selection near the visitor while preserving manual placement and graceful fallback.",
+      "acceptance": [
+        "The choose-place step offers a keyboard- and touch-usable Locate me action, never requests geolocation automatically, and remains fully usable through manual map movement without permission.",
+        "A valid browser position inside OneMap's Singapore coverage moves the map beneath the fixed crosshair at an accuracy-appropriate zoom, reports approximate browser accuracy without claiming exactness, and still requires explicit Use this place confirmation after any further drag.",
+        "Unsupported geolocation, permission denial, unavailable or invalid coordinates, timeout, poor accuracy, and outside-Singapore results leave the prior map position intact and expose concise accessible retry or manual-placement guidance.",
+        "Raw device coordinates are not sent, logged, persisted, or automatically submitted; only the subsequently map-confirmed point enters the existing Exact/Approximate flow, whose Approximate request remains public-offset-only.",
+        "Focused unit/component and deterministic Playwright coverage proves success, error fallback, retry, desktop/mobile operation, reduced-motion behavior, and unchanged existing placement journeys, with lint, type checking, build, root recovery, and independent evaluator evidence passing."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F010",
+        "F013"
+      ]
+    },
+    {
+      "id": "F015",
+      "title": "Offer optional MapTiler satellite context",
+      "description": "Add a future MapTiler satellite option for richer physical context while retaining OneMap Grey, community-name primacy, provider attribution, secret safety, and deterministic fallback.",
+      "acceptance": [
+        "A restrained Map/Satellite choice keeps OneMap Grey available and renders a configured MapTiler satellite style through the existing MapLibre boundary without unofficial Google tile access.",
+        "Community names, selection controls, and required provider attribution remain visible and legible over a deliberately subdued satellite treatment on desktop and mobile.",
+        "MapTiler credentials are never committed, are documented as restricted public configuration, and absent credentials or imagery failure fall back to a usable OneMap experience.",
+        "The interface does not describe imagery as live, and implementation-time documentation records the reviewed MapTiler plan, attribution, quota, and commercial-use constraints.",
+        "Provider contracts, deterministic no-network tests, live Singapore visual evidence, full root recovery, and independent evaluator evidence pass without consuming live quota in automation."
+      ],
+      "passes": false,
+      "status": "todo",
+      "attempts": 0,
+      "last_error": "Deferred by user until after F014; MapTiler is the accepted provider direction but credentials, licensing, visual style, and toggle defaults require later confirmation.",
+      "priority": "P1",
+      "depends_on": [
+        "F011",
+        "F014"
+      ]
     }
   ]
 }
