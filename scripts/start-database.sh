@@ -7,9 +7,10 @@ cd "$ROOT_DIR"
 POSTGRES_USER="${POSTGRES_USER:-another_name}"
 POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-another_name}"
 POSTGRES_DB="${POSTGRES_DB:-another_name}"
+POSTGRES_TEST_DB="${POSTGRES_TEST_DB:-another_name_test}"
 POSTGRES_PORT="${POSTGRES_PORT:-55432}"
 
-for value in "$POSTGRES_USER" "$POSTGRES_DB"; do
+for value in "$POSTGRES_USER" "$POSTGRES_DB" "$POSTGRES_TEST_DB"; do
   if [[ ! "$value" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
     echo "PostgreSQL user and database names must be simple identifiers." >&2
     exit 1
@@ -19,6 +20,10 @@ done
 if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   echo "Starting PostgreSQL with Docker Compose"
   docker compose up -d --wait db
+  if [[ "$(docker compose exec -T db psql --username="$POSTGRES_USER" --dbname=postgres --tuples-only --no-align --command="SELECT 1 FROM pg_database WHERE datname = '$POSTGRES_TEST_DB'")" != "1" ]]; then
+    docker compose exec -T db createdb --username="$POSTGRES_USER" "$POSTGRES_TEST_DB"
+  fi
+  echo "PostgreSQL application and test databases are ready"
   exit 0
 fi
 
@@ -55,8 +60,10 @@ done
 
 pg_isready --host=127.0.0.1 --port="$POSTGRES_PORT" --username="$POSTGRES_USER" >/dev/null
 
-if [[ "$(psql --host=127.0.0.1 --port="$POSTGRES_PORT" --username="$POSTGRES_USER" --dbname=postgres --tuples-only --no-align --command="SELECT 1 FROM pg_database WHERE datname = '$POSTGRES_DB'")" != "1" ]]; then
-  createdb --host=127.0.0.1 --port="$POSTGRES_PORT" --username="$POSTGRES_USER" "$POSTGRES_DB"
-fi
+for database_name in "$POSTGRES_DB" "$POSTGRES_TEST_DB"; do
+  if [[ "$(psql --host=127.0.0.1 --port="$POSTGRES_PORT" --username="$POSTGRES_USER" --dbname=postgres --tuples-only --no-align --command="SELECT 1 FROM pg_database WHERE datname = '$database_name'")" != "1" ]]; then
+    createdb --host=127.0.0.1 --port="$POSTGRES_PORT" --username="$POSTGRES_USER" "$database_name"
+  fi
+done
 
-echo "PostgreSQL is ready"
+echo "PostgreSQL application and test databases are ready"

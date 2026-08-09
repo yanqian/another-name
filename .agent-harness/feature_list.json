@@ -209,6 +209,68 @@
         "F006",
         "F009"
       ]
+    },
+    {
+      "id": "F011",
+      "title": "Layer community names over OneMap Grey",
+      "description": "Use the authoritative OneMap Grey raster service as Singapore's subdued real-world geography while preserving community names as the primary MapLibre layer, visible required attribution, configurable overrides, and network-free verification.",
+      "acceptance": [
+        "The default MapLibre configuration uses a project-owned OneMap Grey raster style with the official XYZ tile URL, EPSG:3857-compatible Singapore bounds, supported zoom metadata, and no API token requirement.",
+        "The required OneMap logo, contributors, and Singapore Land Authority attribution remains visibly available and unobscured alongside MapLibre attribution.",
+        "Community point and typographic symbol layers are installed above the official raster geography and retain the existing neutral collision, co-location, interaction, placement, and accessibility behavior.",
+        "NEXT_PUBLIC_MAP_STYLE_URL custom overrides and the deterministic test style remain supported, and a live-style timeout falls back to an operable neutral canvas without making automated tests depend on OneMap availability.",
+        "Focused contracts, the existing browser journeys, documentation, full root recovery, and captured official OneMap response evidence verify the provider configuration, layer order, attribution, fallback, and unchanged artwork behavior."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F005",
+        "F010"
+      ]
+    },
+    {
+      "id": "F012",
+      "title": "Separate demo fixtures from real artwork data",
+      "description": "Add an explicit demo/real data profile so deterministic fictional Singapore fixtures remain available for development and tests but are never inserted into the owner's real artwork database during recovery.",
+      "acceptance": [
+        "Shell-compatible environment configuration declares and validates an explicit demo or real data profile, defaults fresh checkouts to demo, and fails closed on unknown values.",
+        "Root ./init.sh runs a clearly named repeatable fictional seed command only in demo mode; real mode applies migrations and completes application recovery without invoking or inserting the eight fictional seed records.",
+        "Documentation requires a distinct DATABASE_URL and POSTGRES_DB for real artwork, explains that profile changes never delete or move existing rows, and directs the owner to enter first real names through the existing placement flow.",
+        "Contract and integration verification cover demo seeding, real-mode seed absence, invalid-profile failure, and preservation of the existing deterministic test environment.",
+        "Lint, type checking, unit/integration tests, production build, deterministic Playwright journeys, root recovery, and separate cold-start evaluator evidence pass without adding import, identity, moderation, or lifecycle behavior."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F001",
+        "F002"
+      ]
+    },
+    {
+      "id": "F013",
+      "title": "Keep OneMap visible after delayed tile loading",
+      "description": "Remove the destructive fixed-time live-style replacement so OneMap Grey and custom live styles remain configured while raster tiles load, with the deterministic projected canvas reserved for the explicit test selector.",
+      "acceptance": [
+        "The full map never replaces a live OneMap or custom style with TEST_MAP_STYLE because map.isStyleLoaded() is false at a fixed deadline, and delayed or partially loaded raster tiles remain under MapLibre's native lifecycle.",
+        "TEST_MAP_STYLE activates only for the explicit NEXT_PUBLIC_MAP_STYLE_URL=test selector; projected labels are selected at initialization for the project-owned OneMap and test styles, custom complete styles retain native MapLibre labels, and no live failure path mutates between them.",
+        "A focused regression contract rejects timeout-driven map.setStyle(TEST_MAP_STYLE), isStyleLoaded fallback checks, and runtime mutation into projected-label mode while preserving deterministic test behavior and visible OneMap community labels.",
+        "A production browser check with onemap-grey proves roads and coastline remain visible beyond 5.5 seconds, OneMap/SLA attribution remains present, and community names remain visibly over the geography without a style switch.",
+        "Lint, type checking, full unit/integration tests, production build, deterministic Playwright journeys, root recovery, git diff validation, and separate cold-start Evaluator Agent evidence pass."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F011"
+      ]
     }
   ]
 }

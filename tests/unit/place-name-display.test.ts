@@ -9,6 +9,13 @@ import {
   TEST_MAP_STYLE,
   toPlaceNameGeoJson,
 } from "@/components/map/place-name-display";
+import {
+  ONEMAP_ATTRIBUTION,
+  ONEMAP_GREY_STYLE,
+  ONEMAP_GREY_TILE_URL,
+  resolveMapStyle,
+  usesProjectedNameLabels,
+} from "@/components/map/map-style";
 
 const label = (
   id: string,
@@ -25,6 +32,32 @@ const label = (
 });
 
 describe("place-name map display data", () => {
+  it("uses the official attributed OneMap Grey raster contract by default", () => {
+    const source = ONEMAP_GREY_STYLE.sources["onemap-grey"];
+
+    expect(source).toMatchObject({
+      type: "raster",
+      tiles: [ONEMAP_GREY_TILE_URL],
+      minzoom: 11,
+      maxzoom: 19,
+      bounds: [103.596, 1.1443, 104.4309, 1.4835],
+      attribution: ONEMAP_ATTRIBUTION,
+    });
+    expect(ONEMAP_ATTRIBUTION).toContain("om_logo.png");
+    expect(ONEMAP_ATTRIBUTION).toContain("https://www.onemap.gov.sg/");
+    expect(ONEMAP_ATTRIBUTION).toContain("https://www.sla.gov.sg/");
+    expect(resolveMapStyle()).toBe(ONEMAP_GREY_STYLE);
+    expect(resolveMapStyle("onemap-grey")).toBe(ONEMAP_GREY_STYLE);
+    expect(resolveMapStyle("test")).toBe(TEST_MAP_STYLE);
+    expect(resolveMapStyle("https://tiles.example/style.json")).toBe(
+      "https://tiles.example/style.json",
+    );
+    expect(usesProjectedNameLabels()).toBe(true);
+    expect(usesProjectedNameLabels("onemap-grey")).toBe(true);
+    expect(usesProjectedNameLabels("test")).toBe(true);
+    expect(usesProjectedNameLabels("https://tiles.example/style.json")).toBe(false);
+  });
+
   it("keeps co-located names equal in one complete label", () => {
     const groups = groupPlaceNameLabels([
       label("b", "Second name"),
@@ -105,8 +138,18 @@ describe("PlaceNameMap component contract", () => {
     expect(source).toContain('type: "symbol"');
     expect(source).toContain('type: "circle"');
     expect(source).toContain("attributionControl: { compact: false }");
-    expect(source).toContain("map.setStyle(TEST_MAP_STYLE)");
+    expect(source).toContain("resolveMapStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL)");
     expect(source).not.toContain("new maplibregl.Marker");
+  });
+
+  it("selects projected labels at initialization without replacing a live style", () => {
+    expect(source).toContain(
+      "usesProjectedNameLabels(\n    process.env.NEXT_PUBLIC_MAP_STYLE_URL,\n  )",
+    );
+    expect(source).not.toContain("setUseProjectedLabels");
+    expect(source).not.toContain("map.isStyleLoaded()");
+    expect(source).not.toContain("map.setStyle(TEST_MAP_STYLE)");
+    expect(source).not.toContain("styleFallback");
   });
 
   it("applies each computed zoom threshold to a live symbol layer", () => {

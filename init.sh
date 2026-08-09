@@ -23,6 +23,11 @@ set -a
 source .env
 set +a
 
+APP_DATA_PROFILE="${APP_DATA_PROFILE:-demo}"
+POSTGRES_TEST_DB="${POSTGRES_TEST_DB:-another_name_test}"
+TEST_DATABASE_URL="${TEST_DATABASE_URL:-postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:${POSTGRES_PORT}/${POSTGRES_TEST_DB}?schema=public}"
+export APP_DATA_PROFILE POSTGRES_TEST_DB TEST_DATABASE_URL
+
 echo "== Dependency recovery =="
 npm ci --prefer-offline --no-audit
 
@@ -30,19 +35,21 @@ echo "== PostgreSQL startup =="
 "$ROOT_DIR/scripts/start-database.sh"
 
 echo "== Prisma recovery =="
-npm run db:generate
-npm run db:migrate
-npm run db:seed
+"$ROOT_DIR/scripts/recover-application-database.sh"
+
+echo "== Isolated test database recovery =="
+DATABASE_URL="$TEST_DATABASE_URL" npm run db:migrate
+DATABASE_URL="$TEST_DATABASE_URL" npm run db:seed:demo
 
 echo "== Static verification =="
 npm run lint
 npm run typecheck
-npm run test
+DATABASE_URL="$TEST_DATABASE_URL" npm run test
 npm run build
 
 echo "== Browser verification =="
 npm run test:e2e:install
-npm run test:e2e
+DATABASE_URL="$TEST_DATABASE_URL" npm run test:e2e
 
 echo "== Application smoke test =="
 "$ROOT_DIR/scripts/smoke-app.sh"

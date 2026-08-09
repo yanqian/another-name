@@ -20,7 +20,7 @@ Run:
 ./init.sh
 ```
 
-The command verifies the Harness, creates `.env` from `.env.example` when needed, restores npm dependencies, starts PostgreSQL, applies Prisma migrations and repeatable seeds, runs lint/type/unit/integration/build checks, starts the production Next.js process, calls `/api/health`, and exits non-zero if a required phase fails.
+The command verifies the Harness, creates `.env` from `.env.example` when needed, restores npm dependencies, starts PostgreSQL, recovers the configured application database plus an isolated test database, runs lint/type/unit/integration/build/browser checks, starts the production Next.js process, calls `/api/health`, and exits non-zero if a required phase fails. The default `APP_DATA_PROFILE=demo` loads repeatable fictional records into the application database; `real` never does.
 
 Production builds use Next.js's documented `--webpack` mode. This keeps recovery compatible with restricted agent/CI environments where Turbopack's CSS worker cannot bind an internal local port.
 
@@ -38,7 +38,7 @@ npm run test:e2e
 npm run build
 npm run db:generate
 npm run db:migrate
-npm run db:seed
+npm run db:seed:demo
 npm run db:status
 ```
 
@@ -60,21 +60,39 @@ nearby reads is documented in `docs/api.md`.
 Do not implement the product inside `.agent-harness/examples/`; those files only verify the Harness itself.
 
 The `PlaceName` model stores only public display coordinates. It intentionally has
-no original-coordinate field for Approximate submissions. Seed records use stable
-IDs and fictional English names around non-sensitive Singapore public areas, so
-repeated seed runs update the same eight records instead of creating duplicates.
+no original-coordinate field for Approximate submissions. Demo seed records use
+stable IDs and fictional English names around non-sensitive Singapore public areas,
+so repeated demo-seed runs update the same eight records instead of creating
+duplicates.
 
 ## Environment
 
 `.env.example` contains non-secret local defaults. `.env` and local provider configuration are ignored. Never commit real credentials.
 Keep local `.env` values in shell-compatible `KEY=value` form; root `./init.sh` exports them so Compose, the local PostgreSQL fallback, Prisma, and the smoke process use the same settings.
 
-`NEXT_PUBLIC_MAP_STYLE_URL` configures the MapLibre style. The checked-in default uses MapLibre demo tiles for local prototype traffic only; choose a production-capable provider and preserve its required attribution before any public launch. Set the value to `test` for the network-free deterministic background style used by local visual checks.
+### Demo and real artwork data
+
+The checked-in environment uses two distinct databases:
+
+- `DATABASE_URL` / `POSTGRES_DB` is the application database.
+- `TEST_DATABASE_URL` / `POSTGRES_TEST_DB` is disposable fixture data used by Vitest and Playwright.
+
+Fresh checkouts default to `APP_DATA_PROFILE=demo`, so the application database receives the eight fictional Singapore records. To begin entering real artworks, configure a separate, empty database in the ignored `.env` file and set all three application values together:
+
+```bash
+APP_DATA_PROFILE=real
+POSTGRES_DB=another_name_real
+DATABASE_URL=postgresql://another_name:another_name@127.0.0.1:55432/another_name_real?schema=public
+```
+
+Keep `TEST_DATABASE_URL` pointed at `another_name_test`. Then run `./init.sh` and enter real names through the existing map placement flow. Real mode applies migrations but never runs the fictional seed against `DATABASE_URL`; all database-mutating tests run against `TEST_DATABASE_URL` instead. Changing profiles never deletes, moves, or cleans existing rows, so do not repurpose a database that already contains demo records. `npm run db:seed:demo` is intentionally explicit and should only be pointed at a disposable demo or test database.
+
+`NEXT_PUBLIC_MAP_STYLE_URL` configures the MapLibre style. The checked-in `onemap-grey` default uses Singapore Land Authority's public OneMap Grey XYZ tiles as the subdued official-geography layer. The project-owned style preserves the required OneMap logo, contributors, and Singapore Land Authority attribution while MapLibre installs community points and names above the raster base. OneMap basemap tiles do not require an API token. Set a complete style URL to override the provider, or set the value to `test` for the network-free deterministic background used by automated browser checks.
 
 ## Prototype release boundary
 
 `./init.sh` installs the pinned Playwright Chromium runtime and runs the deterministic browser suite after the production build. Browser failures retain traces and screenshots under ignored `test-results/`; open the optional HTML report with `npx playwright show-report`.
 
-Sharing copies or invokes the URL of the locally running app. A recipient can open it only when they can reach the same host; this prototype does not publish a public URL. Before public launch, replace the demo map style with a production-capable provider while preserving all provider and MapLibre attribution.
+Sharing copies or invokes the URL of the locally running app. A recipient can open it only when they can reach the same host; this prototype does not publish a public URL. Before public launch, review OneMap's current terms, availability, and usage requirements, or configure another production-capable provider while preserving all provider and MapLibre attribution.
 
 The local MVP deliberately excludes accounts, moderation and reports, abuse prevention, rate limiting, analytics, media storage, editing/deletion, production backups, and public deployment. See `docs/release-evaluation.md` for the verified art direction, accessibility surface, and release limitations.

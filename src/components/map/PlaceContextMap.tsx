@@ -3,7 +3,7 @@
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
-import { TEST_MAP_STYLE } from "@/components/map/place-name-display";
+import { resolveMapStyle } from "@/components/map/map-style";
 
 export function PlaceContextMap({ latitude, longitude, name }: { latitude: number; longitude: number; name: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -12,7 +12,7 @@ export function PlaceContextMap({ latitude, longitude, name }: { latitude: numbe
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: process.env.NEXT_PUBLIC_MAP_STYLE_URL === "test" ? TEST_MAP_STYLE : process.env.NEXT_PUBLIC_MAP_STYLE_URL ?? "https://demotiles.maplibre.org/style.json",
+      style: resolveMapStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL),
       center: [longitude, latitude],
       zoom: 15,
       interactive: false,

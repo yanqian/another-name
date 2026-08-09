@@ -410,3 +410,69 @@ Implementation paths: `src/components/map/PlaceNameMap.tsx` for explicit selecti
 Verification surface: Source/component contracts prove the form is gated behind confirmation and the coordinate is snapshotted; Playwright verifies that 390x844 entry shows the map, crosshair, Cancel, and “Use this place” while the form is absent, then shows the form only after confirmation; existing Exact and Approximate journeys continue through the new step and preserve public-only payload behavior; lint, type checking, focused and full tests, production build, root `./init.sh`, `git diff --check`, and separate cold-start Evaluator Agent evidence.
 
 Decomposition decision: This remains one feature because it is a single coherent repair to the location-selection boundary, uses one frontend/browser verification surface, and has no independent backend, infrastructure, or unrelated product behavior that could be accepted separately.
+
+## 21. F011 Normalized Requirement
+
+Goal: Replace the generic MapLibre demo background with OneMap Grey as the subdued, authoritative Singapore geography beneath the existing community-name artwork, while preserving deterministic verification and explicit provider attribution.
+
+Scope included: A project-owned MapLibre style adapter for the official OneMap Grey raster XYZ service; Singapore source bounds and supported zoom metadata; the required OneMap logo, contributors, and Singapore Land Authority attribution; community point and text layers installed above the raster geography; the existing `NEXT_PUBLIC_MAP_STYLE_URL` override; network-free `test` style behavior; graceful style timeout fallback; and map-provider architecture, environment, and testing documentation.
+
+Scope excluded: OneMap Search, reverse geocoding, token acquisition or storage, importing OneMap features into PostgreSQL, custom tile hosting, offline tile downloads, changing community-name persistence, changing location privacy, changing the placement form, production deployment, and unrelated visual redesign.
+
+Core flows: With the default configuration, a visitor opens the Singapore map and MapLibre requests OneMap Grey raster tiles as the subdued real-world layer. After style load, the existing community points and typographic names are installed last and remain the primary visual layer. Provider attribution stays visibly available. Automated and browser tests select the deterministic `test` style and never require live OneMap availability. If the configured live style does not load, the existing timeout fallback retains an operable geographic canvas and semantic name exploration.
+
+Constraints: Use the official OneMap Grey XYZ contract `https://www.onemap.gov.sg/maps/tiles/Grey/{z}/{x}/{y}.png`, EPSG:3857, zoom 11–19, and published Singapore bounds; do not require API credentials for basemap tiles; preserve the exact required attribution links and visible logo; keep MapLibre attribution control unobscured; never place official raster geography above community artwork; keep provider-specific configuration out of domain and persistence modules; preserve configurable third-party style overrides; and verify external behavior from official documentation and a captured real style response rather than inference.
+
+Ambiguities or assumptions: OneMap Grey, rather than GreyLite or Grey HD, is the accepted first real-world visual layer; the initial zoom of 12 remains within the provider range; direct map panning and the existing centre crosshair are sufficient for initial positioning; token-authenticated search and reverse geocoding are deferred; a provider outage may fall back to the deterministic neutral canvas without claiming OneMap content is present.
+
+Required capabilities: MapLibre GL JS raster sources and attribution rendering, browser access to the public OneMap tile service during ordinary use, the official OneMap Grey documentation and captured Mapbox-style shape, the existing deterministic test style, and the Harness cold evaluator.
+
+Implementation paths: `src/components/map/` for the provider style adapter and layer-order integration; `.env.example` for the default provider selector or override; focused unit/source contracts under `tests/unit/`; existing Playwright map journeys; `README.md`, `docs/architecture.md`, and `docs/testing.md`; and a Harness coding run note recording the verified official contract.
+
+Verification surface: Pure tests inspect raster URL, bounds, min/max zoom, required attribution, and base-layer ordering; source/component tests prove community layers install after style load and `test`/custom overrides remain supported; the deterministic Playwright suite remains network-free; lint, type checking, full tests, production build, root `./init.sh`, `git diff --check`, captured official OneMap response evidence, and separate cold-start Evaluator Agent acceptance all pass.
+
+Decomposition decision: F011 is one feature because provider adaptation, attribution, layer order, fallback, and their documentation form one independently valuable map-rendering capability with a shared frontend verification surface. Token-authenticated search and reverse geocoding are intentionally deferred because they require a separate server/API capability and user interaction flow.
+
+## 22. F012 Normalized Requirement
+
+Goal: Prevent fictional development fixtures from entering the database intended for the first real Singapore artworks, while keeping fresh-checkout development and automated verification reproducible.
+
+Scope included: An explicit `demo` versus `real` data profile in shell-compatible environment configuration; validation of the profile during root recovery; demo-only execution of the repeatable fictional seed command; a clearly named manual demo-seed command; real-profile migration and application recovery that never inserts fictional records; documentation for using a distinct real `DATABASE_URL` and `POSTGRES_DB`; and contract tests for both recovery branches.
+
+Scope excluded: Importing real data, deleting already seeded rows automatically, copying data between databases, production hosting, backups, accounts, moderation, submission lifecycle changes, user identity, batch CSV/GeoJSON ingestion, and changing the current auto-publish behavior.
+
+Core flows: A developer uses the default `demo` profile and `./init.sh` continues to migrate and seed the eight deterministic fictional Singapore records needed by tests. The owner configures a distinct database and the `real` profile, runs `./init.sh`, receives migrations and complete application verification without any demo-seed execution, starts the app, and enters the first real names through the existing Exact/Approximate placement journey. A maintainer can intentionally restore demo fixtures through the explicitly named command.
+
+Constraints: The profile must fail closed on unknown values; `demo` remains the checked-in non-secret local default so fresh-checkout verification is unchanged; `real` must skip rather than delete or mutate existing records; test setup must remain deterministic; real names must be entered through existing validated public interfaces; shell configuration remains compatible with root recovery; no secret or real database URL is committed.
+
+Ambiguities or assumptions: The owner is the initial real contributor and does not need batch import, identity, moderation, or withdrawal tooling; manual `.env` configuration is acceptable for the first real database; the owner will use a distinct database rather than repurpose a database that already contains fictional rows; changing profiles does not automatically clean either database; lifecycle states remain deferred.
+
+Required capabilities: Existing PostgreSQL/Prisma migration and seed commands, shell-readable `.env`, distinct database configuration, Vitest source/contract checks, the deterministic demo test environment, and root recovery.
+
+Implementation paths: `.env.example`; root `init.sh`; `package.json` and Prisma seed configuration; focused shell/source contract tests under `tests/`; `README.md` and testing/architecture documentation; existing `prisma/seed.ts` retained as demo-only fixture code; and Harness run evidence.
+
+Verification surface: Contract tests prove `demo` invokes the named seed command, `real` does not invoke any fictional seed, and invalid profiles exit non-zero; the existing repeatable seed integration test passes; a real-profile recovery branch applies migrations without inserting the eight stable demo IDs using an isolated test database or equivalent durable verification; default full `./init.sh`, lint, type checking, tests, production build, Playwright, smoke, `git diff --check`, and cold-start Evaluator Agent acceptance pass.
+
+Decomposition decision: F012 is separate from F011 because database recovery and fixture isolation have an independent runtime boundary, risk domain, and verification surface; either capability can succeed or fail without determining the other.
+
+## 23. F013 Normalized Requirement
+
+Goal: Keep the real OneMap Grey geography continuously visible after it begins rendering by removing the fixed-time style replacement that mistakes slow or incomplete tile loading for a provider failure.
+
+Scope included: The full Singapore community-name map's live-style lifecycle; explicit separation between the deterministic `test` style and live OneMap/custom styles; initialization-time projected community labels for the project-owned OneMap style that has no glyph source; preservation of community point and typographic layers, visible provider attribution, map controls, placement, and semantic exploration while live raster tiles continue loading; a regression contract that forbids automatic replacement of a live style with `TEST_MAP_STYLE`; delayed browser verification beyond the former four-second threshold; and concise architecture/testing documentation of the revised fallback boundary.
+
+Scope excluded: OneMap Search or reverse geocoding, changing tile providers or tile URLs, adding proxy or offline tiles, redesigning the map, changing compact detail maps, changing persistence or privacy behavior, retry UI for individual raster tiles, public deployment, and broader network-observability work.
+
+Core flows: A visitor refreshes the default map, sees OneMap roads and coastline begin rendering, and continues to see them after five seconds and during later interaction even if some raster requests remain pending. Community names use the existing projected label overlay from initialization and remain above the raster geography throughout. Automated browser journeys that explicitly configure `NEXT_PUBLIC_MAP_STYLE_URL=test` continue to use the deterministic projected-label canvas without network access. A complete custom live-style override keeps its native MapLibre labels and is never silently replaced merely because `map.isStyleLoaded()` is false at an arbitrary deadline.
+
+Constraints: `TEST_MAP_STYLE` may activate only for the explicit `test` selector; projected labels are chosen once at initialization for the project-owned OneMap and test styles rather than activated as a live failure response; custom complete style overrides retain native MapLibre labels; live styles must not call `map.setStyle(TEST_MAP_STYLE)` from a timer or from incomplete aggregate style state; delayed or partially loaded raster tiles are not provider failure; existing OneMap attribution and community-layer order remain intact; no new dependency or external credential is required.
+
+Ambiguities or assumptions: A live raster outage may leave MapLibre's neutral canvas with semantic/text exploration still available, but silently replacing the configured provider with a test fixture is worse than retaining the configured style and its native retry behavior. A dedicated user-facing live-tile error treatment is deferred because it is independently designable and not required to correct this destructive timeout. Five to six seconds is sufficient regression time because it crosses the former four-second trigger deterministically.
+
+Required capabilities: Existing F011 OneMap style adapter and deterministic test style, MapLibre's native raster loading and retry behavior, Vitest source contracts, the production Webpack build, local loopback server access, in-app browser control, live access to OneMap for manual acceptance, and the Harness cold evaluator.
+
+Implementation paths: `src/components/map/PlaceNameMap.tsx` for removal of the destructive timeout and explicit test-only projected-label selection; `tests/unit/place-name-display.test.ts` for the live-style lifecycle regression contract; `docs/architecture.md` and `docs/testing.md` for the fallback boundary; and Harness run evidence for delayed real-browser verification.
+
+Verification surface: Focused Vitest assertions prove the full map contains no timeout-driven `map.setStyle(TEST_MAP_STYLE)`, `isStyleLoaded()` fallback, or live mutation of projected-label mode while preserving explicit `test` selection and initialization-time OneMap projected labels; existing provider and map component tests pass; lint, type checking, full Vitest, production build, deterministic Playwright, root `./init.sh`, and `git diff --check` pass; a production server using `onemap-grey` retains OneMap attribution and visible community labels over roads/coastline after at least 5.5 seconds without switching styles; separate cold-start Evaluator Agent evidence accepts F013.
+
+Decomposition decision: This remains one feature because it is one coherent lifecycle repair in the full-map frontend with one regression and browser-verification surface. A future user-facing provider-outage treatment would have independent behavior and is intentionally excluded.

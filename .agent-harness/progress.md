@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 through F010 are complete and independently accepted. Placement now enters a map-first selection step with a visible centre crosshair, Cancel and Use this place actions, and snapshots the map centre before the existing form appears. F010's accepted evidence is recorded in `runs/20260804T153700Z-F010-evaluation.md`.
+F001 through F013 are complete and independently accepted. The destructive four-second live-style replacement is removed, OneMap remains configured while tiles load, and projected community labels are selected at initialization for the project-owned raster style. Application recovery validates `demo`/`real`, fictional seeds are explicitly demo-only, and all database-mutating verification uses a separate test database. OneMap search/reverse geocoding, batch import, identity, moderation, submission records, and lifecycle states remain deferred.
 
-Root `./init.sh` is the project recovery contract. The F010 coding and cold-evaluation runs completed with exit code 0, including Harness verification, npm recovery, PostgreSQL readiness, Prisma generation/migration, lint, type checking, 56 application tests, production build, five Playwright journeys, and the HTTP smoke check.
+Root `./init.sh` is the project recovery contract. The F013 coding and cold-evaluation runs completed with exit code 0, including Harness verification, npm recovery, separate application/test PostgreSQL readiness, Prisma generation/migrations, profile-aware demo seeding, lint, type checking, 61 application tests, production build, five Playwright journeys, and the HTTP smoke check.
 
 ## Last Completed Feature
 
-F010 — Separate map selection from name entry.
+F013 — Keep OneMap visible after delayed tile loading.
 
 ## Next Feature
 
-All accepted features F001–F010 are complete. New work should begin with a newly normalized requirement and appended feature entry rather than silently expanding a completed feature.
+All accepted features F001–F013 are complete. New work should begin with a newly normalized requirement.
 
 ## Known Issues
 
@@ -20,14 +20,15 @@ All accepted features F001–F010 are complete. New work should begin with a new
 - The Codex provider completed the cold F001 evaluation successfully after the normalized requirement was made explicitly discoverable.
 - F002 database commands require loopback access to the project-managed PostgreSQL process in the restricted runner; the full escalated recovery run passed.
 - Next.js Turbopack CSS compilation attempted to bind an internal port in the restricted runner, so the durable build script uses the CLI-documented `next build --webpack` path. The production build passes.
-- The default public MapLibre demo style is replaceable with `NEXT_PUBLIC_MAP_STYLE_URL`; production deployment should choose and operate an attributed style/tile provider. A deterministic network-free style and timeout fallback cover local verification.
+- OneMap Grey is the verified default official-geography provider and requires its visible logo/contributors/SLA attribution. `NEXT_PUBLIC_MAP_STYLE_URL` remains replaceable; the deterministic network-free style is selected only through explicit `test` configuration.
+- F013 removed the destructive timeout. Real production-browser verification retained OneMap roads/coastline, provider attribution, and three visible community names after seven seconds with no warnings or errors.
 - Public deployment, moderation, reports, rate limiting, media storage, creator identity, editing, and user-facing deletion are explicitly outside the accepted MVP.
 
 ## Recovery Notes
 
 1. Follow root `AGENTS.md`: read this file and `feature_list.json`, inspect Git history, then run `./init.sh`.
 2. Work exactly one feature through the orchestrator-first flow. For interactive work from the project root, prefer `make -C .agent-harness work-fast`.
-3. There is no remaining planned feature. Normalize and decompose any new user requirement before adding work.
+3. There is no remaining planned feature. Normalize and decompose any new requirement before adding work.
 4. Keep all application code and tests in project-owned root paths, never in `.agent-harness/examples/`.
 5. Before real orchestrator execution, preflight the configured provider and treat any permission failure as a capability gap.
 6. F001 coding evidence is recorded in `runs/20260803T034100Z-F001-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T035134Z-F001-evaluation.md`.
@@ -40,3 +41,8 @@ All accepted features F001–F010 are complete. New work should begin with a new
 13. F008 coding evidence is recorded in `runs/20260803T080209Z-F008-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T080445Z-F008-evaluation.md`.
 14. F009 coding evidence is recorded in `runs/20260803T083346Z-F009-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T084244Z-F009-evaluation.md`. The first evaluation required durable readable-contrast proof; Playwright now composites computed backgrounds and enforces at least 4.5:1 for essential prototype text.
 15. F010 coding evidence is recorded in `runs/20260804T072925Z-F010-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260804T153700Z-F010-evaluation.md`. The responsive browser journey proves the form is absent during selection, Cancel exits without opening it, Use this place gates the form, the crosshair does not overlap the selection panel, and Exact/Approximate journeys continue through the new step.
+16. F011 fast coding evidence is recorded in `runs/20260804T090028Z-F011-work-fast-coding.md`. The official OneMap Grey contract, real tile response, live browser tile requests, attribution DOM, community overlay, focused tests, full recovery, and deterministic Playwright suite are captured there.
+17. F011 accepted evaluator evidence is recorded in `runs/20260804T090334Z-F011-evaluation.md`.
+18. F012 fast coding evidence is recorded in `runs/20260804T091111Z-F012-work-fast-coding.md`. It captures shell contracts, an actual zero-row real-profile migration against a temporary PostgreSQL database, isolated test-database recovery, 60 application tests, five Playwright journeys, build, and smoke evidence.
+19. F012 accepted evaluator evidence is recorded in `runs/20260804T091357Z-F012-evaluation.md`.
+20. F013 fast coding evidence is recorded in `runs/20260804T101743Z-F013-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260804T102042Z-F013-evaluation.md`.

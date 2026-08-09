@@ -13,10 +13,13 @@ import type { PublicPlaceNameLabel } from "@/application/place-names/public-cont
 import {
   declutterProjectedGroups,
   groupPlaceNameLabels,
-  TEST_MAP_STYLE,
   toPlaceNameGeoJson,
   type PlaceNameDisplayGroup,
 } from "@/components/map/place-name-display";
+import {
+  resolveMapStyle,
+  usesProjectedNameLabels,
+} from "@/components/map/map-style";
 import { PlaceNamePlacement } from "@/components/place-names/PlaceNamePlacement";
 import type { Coordinate } from "@/domain/locations/public-location";
 
@@ -38,8 +41,8 @@ export function PlaceNameMap() {
   const [groups, setGroups] = useState<PlaceNameDisplayGroup[]>([]);
   const [selected, setSelected] = useState<PlaceNameDisplayGroup | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
-  const [useProjectedLabels, setUseProjectedLabels] = useState(
-    process.env.NEXT_PUBLIC_MAP_STYLE_URL === "test",
+  const useProjectedLabels = usesProjectedNameLabels(
+    process.env.NEXT_PUBLIC_MAP_STYLE_URL,
   );
   const [projectedGroups, setProjectedGroups] = useState<
     Array<PlaceNameDisplayGroup & { x: number; y: number }>
@@ -110,11 +113,7 @@ export function PlaceNameMap() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style:
-        process.env.NEXT_PUBLIC_MAP_STYLE_URL === "test"
-          ? TEST_MAP_STYLE
-          : process.env.NEXT_PUBLIC_MAP_STYLE_URL ??
-            "https://demotiles.maplibre.org/style.json",
+      style: resolveMapStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL),
       center: SINGAPORE,
       zoom: 12,
       attributionControl: { compact: false },
@@ -166,15 +165,7 @@ export function PlaceNameMap() {
       updateSource(groupsRef.current);
       void loadViewport();
     };
-    const styleFallback = window.setTimeout(() => {
-      if (!map.isStyleLoaded()) {
-        setUseProjectedLabels(true);
-        map.setStyle(TEST_MAP_STYLE);
-      }
-    }, 4_000);
-
     map.on("style.load", installCommunityLayers);
-    map.on("load", () => window.clearTimeout(styleFallback));
     map.on("moveend", () => {
       void loadViewport();
       const bounds = map.getBounds();
@@ -206,7 +197,6 @@ export function PlaceNameMap() {
     }
 
     return () => {
-      window.clearTimeout(styleFallback);
       map.remove();
       mapRef.current = null;
     };
