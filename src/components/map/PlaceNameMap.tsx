@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { PublicPlaceNameLabel } from "@/application/place-names/public-contracts";
+import { BasemapMenu } from "@/components/map/BasemapMenu";
 import {
   declutterProjectedGroups,
   groupPlaceNameLabels,
@@ -17,7 +18,11 @@ import {
   type PlaceNameDisplayGroup,
 } from "@/components/map/place-name-display";
 import {
-  resolveMapStyle,
+  canUseMapTilerSatellite,
+  MAPTILER_LOGO_URL,
+  MAPTILER_SATELLITE_SOURCE_ID,
+  resolveBasemapStyle,
+  type BasemapMode,
   usesProjectedNameLabels,
 } from "@/components/map/map-style";
 import type { PlacementLocation } from "@/components/map/placement-geolocation";
@@ -37,15 +42,20 @@ type LoadState = "loading" | "ready" | "empty" | "error";
 type PlacementStage = "idle" | "selecting" | "writing";
 
 export function PlaceNameMap() {
+  const configuredStyle = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
+  const mapTilerApiKey = process.env.NEXT_PUBLIC_MAPTILER_KEY;
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const basemapModeRef = useRef<BasemapMode>("map");
   const groupsRef = useRef<PlaceNameDisplayGroup[]>([]);
   const [groups, setGroups] = useState<PlaceNameDisplayGroup[]>([]);
   const [selected, setSelected] = useState<PlaceNameDisplayGroup | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
-  const useProjectedLabels = usesProjectedNameLabels(
-    process.env.NEXT_PUBLIC_MAP_STYLE_URL,
-  );
+  const useProjectedLabels = usesProjectedNameLabels(configuredStyle);
+  const satelliteAvailable = canUseMapTilerSatellite(configuredStyle, mapTilerApiKey);
+  const [basemapMode, setBasemapMode] = useState<BasemapMode>("map");
+  const [basemapMenuOpen, setBasemapMenuOpen] = useState(false);
+  const [basemapNotice, setBasemapNotice] = useState("");
   const [projectedGroups, setProjectedGroups] = useState<
     Array<PlaceNameDisplayGroup & { x: number; y: number }>
   >([]);
@@ -115,7 +125,7 @@ export function PlaceNameMap() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: resolveMapStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL),
+      style: resolveBasemapStyle("map", configuredStyle, mapTilerApiKey),
       center: SINGAPORE,
       zoom: 12,
       attributionControl: { compact: false },
@@ -184,6 +194,19 @@ export function PlaceNameMap() {
       const center = map.getCenter();
       setSelectedPoint({ latitude: center.lat, longitude: center.lng });
     });
+    map.on("error", (event) => {
+      if (
+        basemapModeRef.current !== "satellite" ||
+        Reflect.get(event, "sourceId") !== MAPTILER_SATELLITE_SOURCE_ID
+      ) {
+        return;
+      }
+      basemapModeRef.current = "map";
+      setBasemapMode("map");
+      setBasemapMenuOpen(false);
+      setBasemapNotice("Satellite imagery could not be reached. OneMap is still available.");
+      map.setStyle(resolveBasemapStyle("map", configuredStyle, mapTilerApiKey));
+    });
     for (const layerId of LABEL_LAYER_IDS) {
       map.on("click", layerId, (event: MapLayerMouseEvent) => {
         const key = event.features?.[0]?.properties?.key as string | undefined;
@@ -202,13 +225,23 @@ export function PlaceNameMap() {
       map.remove();
       mapRef.current = null;
     };
-  }, [loadViewport, updateProjectedGroups, updateSource]);
+  }, [configuredStyle, loadViewport, mapTilerApiKey, updateProjectedGroups, updateSource]);
 
   useEffect(() => {
     if (mapRef.current?.loaded()) void loadViewport();
   }, [loadViewport, retry]);
 
   const visibleNames = useMemo(() => groups.flatMap((group) => group.names), [groups]);
+
+  const changeBasemap = (mode: BasemapMode) => {
+    if (mode === "satellite" && !satelliteAvailable) return;
+    const map = mapRef.current;
+    if (!map || basemapModeRef.current === mode) return;
+    basemapModeRef.current = mode;
+    setBasemapMode(mode);
+    setBasemapNotice("");
+    map.setStyle(resolveBasemapStyle(mode, configuredStyle, mapTilerApiKey));
+  };
 
   const beginPlacement = () => {
     setStatementVisible(false);
@@ -273,10 +306,36 @@ export function PlaceNameMap() {
       <header className="artwork-header">
         <p className="artwork-title">Another Name</p>
         <nav>
+          {satelliteAvailable && (
+            <BasemapMenu
+              value={basemapMode}
+              onChange={changeBasemap}
+              open={basemapMenuOpen}
+              onOpenChange={setBasemapMenuOpen}
+            />
+          )}
           <button type="button" onClick={beginPlacement}>Give a place another name</button>
           <Link href={exploreHref}>Explore as text</Link>
         </nav>
       </header>
+
+      {basemapMode === "satellite" && (
+        <a
+          className="maptiler-logo"
+          href="https://www.maptiler.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="MapTiler satellite imagery"
+        >
+          {/* The MapTiler Free plan requires the visible provider logo. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={MAPTILER_LOGO_URL} alt="MapTiler" />
+        </a>
+      )}
+
+      {basemapNotice && (
+        <p className="basemap-notice" role="status">{basemapNotice}</p>
+      )}
 
       {placementStage === "selecting" && (
         <>

@@ -139,6 +139,62 @@ button {
   pointer-events: auto;
 }
 
+.basemap-choice {
+  position: relative;
+}
+
+.basemap-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 5.5rem;
+}
+
+.basemap-chevron {
+  position: relative;
+  top: -0.08rem;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.basemap-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 1px);
+  right: 0;
+  display: grid;
+  min-width: 100%;
+  border: 1px solid rgba(91, 70, 55, 0.32);
+  background: rgba(244, 240, 229, 0.96);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0.45rem 1.15rem rgba(47, 39, 31, 0.12);
+}
+
+.artwork-header .basemap-menu button {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(91, 70, 55, 0.16);
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.artwork-header .basemap-menu button:last-child {
+  border-bottom: 0;
+}
+
+.artwork-header .basemap-menu button[aria-checked="true"] {
+  box-shadow: inset 2px 0 0 #6f442d;
+  color: #5b4637;
+}
+
+.basemap-trigger:focus-visible,
+.basemap-menu button:focus-visible {
+  outline: 2px solid #6f442d;
+  outline-offset: -2px;
+}
+
 .artwork-header button {
   padding: 0.45rem 0.65rem;
   border: 0;
@@ -146,6 +202,40 @@ button {
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 0.78rem;
   cursor: pointer;
+}
+
+.maptiler-logo,
+.basemap-notice {
+  position: absolute;
+  z-index: 3;
+}
+
+.maptiler-logo {
+  bottom: 2.8rem;
+  left: 1.25rem;
+  display: block;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.15rem;
+  background: rgba(255, 255, 255, 0.9);
+  line-height: 0;
+}
+
+.maptiler-logo img {
+  width: 5.2rem;
+  height: auto;
+}
+
+.basemap-notice {
+  top: 4.25rem;
+  left: 50%;
+  max-width: min(28rem, calc(100% - 2.5rem));
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  transform: translateX(-50%);
+  background: rgba(244, 240, 229, 0.94);
+  color: #5b4637;
+  font: 0.72rem/1.4 ui-sans-serif, system-ui, sans-serif;
+  box-shadow: 0 0.5rem 1.5rem rgba(47, 39, 31, 0.12);
 }
 
 .placement-crosshair {
@@ -602,6 +692,15 @@ body {
   .artwork-header nav {
     flex-direction: column;
     align-items: flex-end;
+  }
+
+  .maptiler-logo {
+    bottom: 3.25rem;
+    left: 0.75rem;
+  }
+
+  .basemap-notice {
+    top: 7rem;
   }
 
   .placement-panel {

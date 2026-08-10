@@ -511,7 +511,7 @@ Core flows: A visitor browses the existing OneMap Grey view and may explicitly s
 
 Constraints: Use MapTiler under the plan and attribution terms applicable at implementation time; keep secrets out of git and client configuration limited to a provider-restricted public key; retain provider attribution; preserve typographic contrast through tested overlays or style adjustments; never fetch unofficial Google tiles; do not claim imagery is current or real time; automated tests must not consume live MapTiler quota.
 
-Ambiguities or assumptions: MapTiler is the accepted first provider to evaluate because it fits the existing MapLibre renderer; exact style, imagery quality over Singapore, plan, key restrictions, toggle persistence, and whether placement should default to Satellite require confirmation at implementation time; commercial licensing is deferred until intended public use is known.
+Ambiguities or assumptions: MapTiler is the accepted provider because its Satellite TileJSON works through the existing MapLibre renderer. OneMap remains the initial/default map, Satellite is always an explicit session-local choice, and the same choice remains available while placing a name. The existing ignored `.env` contains a browser key for local live evaluation; the key is not committed and must be restricted in the MapTiler dashboard before public use. The Free plan is suitable only for non-commercial or research/development use and requires visible MapTiler branding; commercial licensing remains deferred until intended public use is known. Satellite capture date and detail vary and the interface does not call the imagery live.
 
 Required capabilities: A MapTiler account and appropriately restricted API key, current provider documentation and licensing review, live network access for manual visual evaluation, MapLibre-compatible style or raster endpoints, deterministic test fixtures, and budget/quota awareness.
 
@@ -519,4 +519,48 @@ Implementation paths: The existing map-style adapter and map components, environ
 
 Verification surface: Provider configuration and secret-safety contracts; visible and correct attribution; toggle, fallback, label contrast, selection, desktop/mobile, and reduced-motion checks; deterministic network-free tests; live Singapore visual comparison before acceptance; full root recovery and independent Evaluator evidence.
 
-Decomposition decision: F015 remains pending and must not be selected in the current implementation run. It is separate from F014 because external imagery credentials, licensing, quota, attribution, and visual competition can be evaluated independently from browser device positioning.
+Decomposition decision: F015 is separate from F014 because external imagery credentials, licensing, quota, attribution, and visual competition can be evaluated independently from browser device positioning. The resumed F015 run implements only this provider/toggle boundary and does not reopen F014.
+
+## 26. F016 Normalized Requirement
+
+Goal: Reduce primary navigation competition by presenting the optional Map/Satellite basemap choice as one compact dropdown rather than two first-level buttons.
+
+Scope included: Replace the full-map header's two-button basemap group with one native, keyboard-accessible select control; show Map and Satellite as its options; keep the selected option synchronized with the existing session-local basemap state and MapTiler failure fallback; retain OneMap as the default; preserve desktop/mobile header layout, provider attribution, placement, names, and map behavior; update deterministic interaction and source contracts.
+
+Scope excluded: Adding basemap providers or options, persisting the choice across refreshes, changing OneMap/MapTiler styles or credentials, changing compact detail maps, redesigning other header actions, custom menu libraries, database/API changes, and public deployment work.
+
+Core flows: A visitor sees one restrained map-background dropdown in the header when satellite is configured, opens it with pointer or keyboard, selects Satellite, and sees the existing satellite style and branding. Selecting Map restores OneMap. If MapTiler fails, the map returns to OneMap and the dropdown value also returns to Map. Without a configured MapTiler key, no basemap selector is shown, matching existing behavior.
+
+Constraints: Use semantic native form controls with an accessible name, visible focus, and touch-friendly sizing; do not expose Map and Satellite as separate first-level actions; keep automated tests quota-free; retain session-local state, source-specific fallback, camera preservation, community layer restoration, and existing provider obligations; avoid new dependencies.
+
+Ambiguities or assumptions: “Dropdown” means a native HTML `select`, which provides the strongest keyboard/mobile behavior with the least custom menu machinery. The compact control may display only the current option text while its accessible name remains “Map background.” The two available values remain exactly Map and Satellite.
+
+Required capabilities: Existing F015 basemap state and style-switching boundary, native HTML select support, current deterministic Playwright test style, focused source contracts, and local in-app-browser visual verification.
+
+Implementation paths: `src/components/map/PlaceNameMap.tsx` for the semantic select; `src/app/globals.css` for restrained select styling; `tests/unit/place-name-display.test.ts` and `tests/e2e/art-prototype.spec.ts` for source and interaction contracts; architecture/testing notes only if the control semantics require clarification; and Harness run evidence.
+
+Verification surface: Focused tests prove one accessible select with Map/Satellite options, synchronized state, source-specific fallback, and absence of separate basemap buttons; deterministic Playwright selects Satellite then Map without live MapTiler requests and preserves names/branding; desktop and mobile visual checks confirm the selector does not compete with first-level actions; lint, type checking, production build, full root `./init.sh`, `git diff --check`, and cold-start Evaluator Agent evidence pass.
+
+Decomposition decision: F016 is one small independently verifiable frontend refinement with no provider, data, or infrastructure change, so semantic control replacement, styling, and its shared interaction verification remain together.
+
+## 27. F017 Normalized Requirement
+
+Goal: Replace the operating-system-styled basemap select popup with a project-owned dropdown whose Satellite option opens directly below the current Map control and visually belongs to the artwork interface.
+
+Scope included: A compact current-value trigger in the existing header position; a project-owned menu anchored immediately below it; Map and Satellite menu choices with the non-current Satellite row visible directly beneath Map when opened from the default state; cream translucent background, square restrained geometry, current typography, subtle border/focus/selected treatment; click, keyboard, Escape, outside-click, and focus behavior; synchronization with existing basemap state and provider fallback; deterministic and live visual verification.
+
+Scope excluded: New basemap providers, persistence across refreshes, provider/style/credential changes, redesign of other navigation actions, generic design-system work, third-party menu dependencies, database/API changes, and imitation of the macOS blue highlight, rounded popup, or checkmark chrome shown in the rejected native select.
+
+Core flows: A visitor activates the Map trigger and a two-row menu opens flush beneath it, visually continuing the existing header surface. Map is indicated quietly as selected and Satellite appears directly below. Choosing Satellite closes the menu, changes the basemap, and changes the trigger text to Satellite; reopening exposes Map as the alternative. Escape or clicking elsewhere closes without changing the map. If MapTiler fails, the trigger returns to Map and any open menu closes.
+
+Constraints: Use accessible menu-button semantics with `aria-haspopup`, `aria-expanded`, menu items, visible focus, Arrow Up/Down, Home/End, Enter/Space, Escape, and focus return; support pointer and touch; remain within the viewport on narrow screens; keep the existing header's muted paper/ink styling and avoid OS-native popup appearance; no new dependency; retain all F015/F016 provider, quota, branding, community-layer, placement, and fallback guarantees.
+
+Ambiguities or assumptions: “在原有的 Map 下面出现 Satellite” means the default trigger stays in its current position and the expanded custom menu is vertically anchored to its lower edge, with Map first and Satellite second. Both choices remain visible while open so the current selection is understandable, but selection is signalled through a restrained text/line treatment rather than blue fill or a platform checkmark. The menu may overlay the map because that matches other header controls.
+
+Required capabilities: Existing controlled basemap state, React focus/outside-click handling, semantic button/menu primitives, current CSS visual tokens, deterministic Playwright, and in-app-browser screenshot inspection.
+
+Implementation paths: A focused project-owned basemap menu component under `src/components/map/`; `PlaceNameMap.tsx` integration; `src/app/globals.css`; component/source tests and the seeded Playwright journey; concise architecture/testing updates; and Harness run evidence.
+
+Verification surface: Component tests cover open/close, current value, selection, Escape, outside click, arrow navigation, and focus return; source/accessibility contracts reject native `select` and require menu-button semantics; deterministic Playwright opens the menu, verifies Satellite is directly below Map, switches both ways without live quota, and checks narrow viewport containment; live browser screenshots compare the closed and open control with the existing header style; lint, type checking, full root recovery, `git diff --check`, and cold evaluator evidence pass.
+
+Decomposition decision: F017 is separate from accepted F016 because it replaces the native control implementation and introduces a focused keyboard/focus interaction boundary, but it remains one coherent frontend refinement with one visual and interaction verification surface.

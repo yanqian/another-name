@@ -2,17 +2,17 @@
 
 ## Current System Status
 
-F001 through F014 are complete and independently accepted. The choose-place step requests one browser position only after **Locate me**, validates accuracy and Singapore coverage, moves the fixed-crosshair map, preserves drag and explicit confirmation, and does not add a transport or persistence path for raw device coordinates. F015 records MapTiler as the accepted future satellite provider direction and is explicitly deferred until later credential/licensing and visual-default confirmation. The destructive four-second live-style replacement is removed, OneMap remains configured while tiles load, and projected community labels are selected at initialization for the project-owned raster style. Application recovery validates `demo`/`real`, fictional seeds are explicitly demo-only, and all database-mutating verification uses a separate test database. OneMap search/reverse geocoding, batch import, identity, moderation, submission records, and lifecycle states remain deferred.
+F001 through F017 are complete and independently accepted. The Map-background choice is a project-owned menu anchored below the current value with the artwork header's restrained styling, replacing the operating-system select popup while accepted provider and fallback behavior remain unchanged. OneMap remains the default, satellite imagery is subdued below community names, and missing credentials or MapTiler-source failure retain or restore OneMap. The choose-place step requests one browser position only after **Locate me**, validates accuracy and Singapore coverage, moves the fixed-crosshair map, preserves drag and explicit confirmation, and does not add a transport or persistence path for raw device coordinates. Application recovery validates `demo`/`real`, fictional seeds are explicitly demo-only, and all database-mutating verification uses a separate test database. OneMap search/reverse geocoding, batch import, identity, moderation, submission records, and lifecycle states remain deferred.
 
-Root `./init.sh` is the project recovery contract. The F014 coding recovery completed with exit code 0, including Harness verification, npm recovery, separate application/test PostgreSQL readiness, Prisma generation/migrations, profile-aware demo seeding, lint, type checking, 68 application tests, production build, six Playwright journeys, and the HTTP smoke check.
+Root `./init.sh` is the project recovery contract. The F017 coding recovery completed with exit code 0, including Harness verification, npm recovery, separate application/test PostgreSQL readiness, Prisma generation/migrations, profile-aware demo seeding, lint, type checking, 72 application tests, production build, six Playwright journeys, and the HTTP smoke check.
 
 ## Last Completed Feature
 
-F014 — Locate the placement map near the visitor.
+F017 — Style a project-owned basemap dropdown.
 
 ## Next Feature
 
-F015 — Offer optional MapTiler satellite context, explicitly deferred by the user. Do not implement until resumed and the remaining provider choices are confirmed.
+No planned feature remains; wait for the next user requirement.
 
 ## Known Issues
 
@@ -28,7 +28,7 @@ F015 — Offer optional MapTiler satellite context, explicitly deferred by the u
 
 1. Follow root `AGENTS.md`: read this file and `feature_list.json`, inspect Git history, then run `./init.sh`.
 2. Work exactly one feature through the orchestrator-first flow. For interactive work from the project root, prefer `make -C .agent-harness work-fast`.
-3. F014 is accepted. F015 is planned but deferred; do not select it until the user explicitly resumes satellite work.
+3. F014 through F017 are accepted. Normalize the next user requirement before adding another feature.
 4. Keep all application code and tests in project-owned root paths, never in `.agent-harness/examples/`.
 5. Before real orchestrator execution, preflight the configured provider and treat any permission failure as a capability gap.
 6. F001 coding evidence is recorded in `runs/20260803T034100Z-F001-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260803T035134Z-F001-evaluation.md`.
@@ -47,3 +47,6 @@ F015 — Offer optional MapTiler satellite context, explicitly deferred by the u
 19. F012 accepted evaluator evidence is recorded in `runs/20260804T091357Z-F012-evaluation.md`.
 20. F013 fast coding evidence is recorded in `runs/20260804T101743Z-F013-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260804T102042Z-F013-evaluation.md`.
 21. F014 fast coding evidence is recorded in `runs/20260809T160012Z-F014-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260809T160311Z-F014-evaluation.md`.
+22. F015 fast coding evidence is recorded in `runs/20260809T165216Z-F015-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260809T165507Z-F015-evaluation.md`. Live Singapore production-browser QA verified detailed `satellite-v2` imagery, community-name overlays, attribution, and provider branding.
+23. F016 fast coding evidence is recorded in `runs/20260810T032800Z-F016-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260810T033121Z-F016-evaluation.md`. Live narrow-viewport QA verified one native selector, zero basemap buttons, synchronized Satellite state, provider branding, no overflow, and no console errors.
+24. F017 fast coding evidence is recorded in `runs/20260810T034314Z-F017-work-fast-coding.md`; accepted evaluator evidence is recorded in `runs/20260810T034615Z-F017-evaluation.md`. Live QA verified the project-owned closed/open/Satellite states, a 1px vertical anchor gap, Map-then-Satellite order, header-matched square styling, viewport containment, and no console errors.

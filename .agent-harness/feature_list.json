@@ -304,14 +304,54 @@
         "The interface does not describe imagery as live, and implementation-time documentation records the reviewed MapTiler plan, attribution, quota, and commercial-use constraints.",
         "Provider contracts, deterministic no-network tests, live Singapore visual evidence, full root recovery, and independent evaluator evidence pass without consuming live quota in automation."
       ],
-      "passes": false,
-      "status": "todo",
-      "attempts": 0,
-      "last_error": "Deferred by user until after F014; MapTiler is the accepted provider direction but credentials, licensing, visual style, and toggle defaults require later confirmation.",
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
       "priority": "P1",
       "depends_on": [
         "F011",
         "F014"
+      ]
+    },
+    {
+      "id": "F016",
+      "title": "Move basemap choice into a dropdown",
+      "description": "Replace the first-level Map and Satellite buttons with one compact accessible dropdown while preserving the accepted basemap behavior and fallback.",
+      "acceptance": [
+        "When satellite is configured, the full-map header exposes one natively keyboard- and touch-usable select named Map background with exactly Map and Satellite options, rather than separate first-level basemap buttons.",
+        "The selected option stays synchronized with the session-local basemap mode: Satellite uses the accepted MapTiler style and branding, Map restores OneMap, and source-specific imagery failure resets both the map and select to Map.",
+        "OneMap remains the default, missing MapTiler configuration leaves the selector absent, and camera, community names, placement controls, provider attribution, and existing desktop/mobile behavior remain unchanged.",
+        "Focused source contracts and deterministic Playwright interaction prove dropdown semantics, Map/Satellite switching, no separate basemap buttons, preserved names, and zero live MapTiler quota use in automation.",
+        "Lint, type checking, full tests, production build, root recovery, desktop/mobile visual inspection, git diff validation, and separate cold-start Evaluator Agent evidence pass without adding a dependency or persistence/API change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": [
+        "F015"
+      ]
+    },
+    {
+      "id": "F017",
+      "title": "Style a project-owned basemap dropdown",
+      "description": "Replace the native select popup with an accessible project-owned menu anchored below the current basemap control and styled like the artwork header.",
+      "acceptance": [
+        "The default Map trigger opens a project-owned two-row menu immediately below it with Map first and Satellite second, using the header's restrained cream, ink, border, typography, and square geometry rather than native operating-system popup chrome.",
+        "The menu button and items support pointer, touch, visible focus, accessible expanded/selected semantics, Arrow Up/Down, Home/End, Enter/Space, Escape with focus return, and outside-click dismissal without changing the map.",
+        "Choosing either item closes the menu, updates the trigger and accepted basemap state, preserves imagery/branding/names/placement/camera behavior, and MapTiler-source failure synchronizes the control back to Map.",
+        "Focused component/source tests and deterministic Playwright reject a native select, verify menu interaction and vertical item order/containment on desktop and narrow viewports, and consume no live MapTiler tile quota.",
+        "Lint, type checking, all tests, production build, root recovery, live closed/open/Satellite visual inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, provider, API, or persistence change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": [
+        "F016"
       ]
     }
   ]

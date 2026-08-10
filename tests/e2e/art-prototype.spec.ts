@@ -63,8 +63,37 @@ async function contrastRatio(page: import("@playwright/test").Page, selector: st
 }
 
 test("seeded map, text fallback, Random exploration, and mobile viewport remain calm", async ({ page }) => {
+  const mapTilerRequests: string[] = [];
+  await page.route("https://api.maptiler.com/**", async (route) => {
+    mapTilerRequests.push(route.request().url());
+    await route.fulfill({
+      status: 200,
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"><text y="15">MapTiler</text></svg>',
+    });
+  });
   await enterMap(page);
   await expect(page.getByText("The Steps That Keep the Evening", { exact: true }).first()).toBeVisible();
+  const basemapTrigger = page.getByRole("button", { name: "Map background: Map" });
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await basemapTrigger.click();
+  const mapOption = page.getByRole("menuitemradio", { name: "Map" });
+  const satelliteOption = page.getByRole("menuitemradio", { name: "Satellite" });
+  await expect(mapOption).toHaveAttribute("aria-checked", "true");
+  const mapOptionBox = await mapOption.boundingBox();
+  const satelliteOptionBox = await satelliteOption.boundingBox();
+  expect(mapOptionBox).toBeTruthy();
+  expect(satelliteOptionBox).toBeTruthy();
+  expect(satelliteOptionBox!.y).toBeGreaterThanOrEqual(mapOptionBox!.y + mapOptionBox!.height);
+  await satelliteOption.click();
+  await expect(page.getByRole("button", { name: "Map background: Satellite" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "MapTiler satellite imagery" })).toBeVisible();
+  await expect(page.getByText("The Steps That Keep the Evening", { exact: true }).first()).toBeVisible();
+  expect(mapTilerRequests.some((url) => url.includes("/tiles/") || url.includes("/maps/"))).toBe(false);
+  await page.getByRole("button", { name: "Map background: Satellite" }).click();
+  await page.getByRole("menuitemradio", { name: "Map" }).click();
+  await expect(page.getByRole("button", { name: "Map background: Map" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "MapTiler satellite imagery" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Explore as text" })).toBeVisible();
   await page.getByRole("link", { name: "Explore as text" }).click();
   await expect(page.getByRole("heading", { name: "Names people hold for places" })).toBeVisible();
@@ -78,6 +107,13 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   if (await page.getByRole("button", { name: "Enter the map" }).isVisible()) {
     await page.getByRole("button", { name: "Enter the map" }).click();
   }
+  await page.getByRole("button", { name: "Map background: Map" }).click();
+  const mobileMenuBox = await page.getByRole("menu", { name: "Map background options" }).boundingBox();
+  expect(mobileMenuBox).toBeTruthy();
+  expect(mobileMenuBox!.x).toBeGreaterThanOrEqual(0);
+  expect(mobileMenuBox!.x + mobileMenuBox!.width).toBeLessThanOrEqual(390);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu", { name: "Map background options" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Give a place another name" })).toBeVisible();
   await page.getByRole("button", { name: "Give a place another name" }).click();
   await expect(page.getByRole("region", { name: "Choose the place" })).toBeVisible();

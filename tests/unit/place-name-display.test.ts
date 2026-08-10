@@ -10,9 +10,14 @@ import {
   toPlaceNameGeoJson,
 } from "@/components/map/place-name-display";
 import {
+  canUseMapTilerSatellite,
+  createMapTilerSatelliteStyle,
+  MAPTILER_ATTRIBUTION,
+  MAPTILER_SATELLITE_SOURCE_ID,
   ONEMAP_ATTRIBUTION,
   ONEMAP_GREY_STYLE,
   ONEMAP_GREY_TILE_URL,
+  resolveBasemapStyle,
   resolveMapStyle,
   usesProjectedNameLabels,
 } from "@/components/map/map-style";
@@ -56,6 +61,36 @@ describe("place-name map display data", () => {
     expect(usesProjectedNameLabels("onemap-grey")).toBe(true);
     expect(usesProjectedNameLabels("test")).toBe(true);
     expect(usesProjectedNameLabels("https://tiles.example/style.json")).toBe(false);
+  });
+
+  it("builds a subdued attributed MapTiler satellite style only with explicit configuration", () => {
+    const satellite = createMapTilerSatelliteStyle("public key");
+    const source = satellite.sources[MAPTILER_SATELLITE_SOURCE_ID];
+    const layer = satellite.layers[0];
+
+    expect(source).toMatchObject({
+      type: "raster",
+      url: "https://api.maptiler.com/tiles/satellite-v2/tiles.json?key=public%20key",
+      bounds: [103.535, 1.144, 104.502, 1.494],
+      attribution: MAPTILER_ATTRIBUTION,
+    });
+    expect(layer).toMatchObject({
+      type: "raster",
+      source: MAPTILER_SATELLITE_SOURCE_ID,
+      paint: {
+        "raster-saturation": -0.32,
+        "raster-brightness-max": 0.88,
+        "raster-opacity": 0.92,
+      },
+    });
+    expect(canUseMapTilerSatellite("onemap-grey", "key")).toBe(true);
+    expect(canUseMapTilerSatellite("onemap-grey", "")).toBe(false);
+    expect(canUseMapTilerSatellite("https://tiles.example/style.json", "key")).toBe(false);
+    expect(resolveBasemapStyle("satellite", "onemap-grey", "key")).toEqual(
+      createMapTilerSatelliteStyle("key"),
+    );
+    expect(resolveBasemapStyle("satellite", "onemap-grey")).toBe(ONEMAP_GREY_STYLE);
+    expect(resolveBasemapStyle("satellite", "test", "test")).toBe(TEST_MAP_STYLE);
   });
 
   it("keeps co-located names equal in one complete label", () => {
@@ -138,14 +173,12 @@ describe("PlaceNameMap component contract", () => {
     expect(source).toContain('type: "symbol"');
     expect(source).toContain('type: "circle"');
     expect(source).toContain("attributionControl: { compact: false }");
-    expect(source).toContain("resolveMapStyle(process.env.NEXT_PUBLIC_MAP_STYLE_URL)");
+    expect(source).toContain('resolveBasemapStyle("map", configuredStyle, mapTilerApiKey)');
     expect(source).not.toContain("new maplibregl.Marker");
   });
 
   it("selects projected labels at initialization without replacing a live style", () => {
-    expect(source).toContain(
-      "usesProjectedNameLabels(\n    process.env.NEXT_PUBLIC_MAP_STYLE_URL,\n  )",
-    );
+    expect(source).toContain("usesProjectedNameLabels(configuredStyle)");
     expect(source).not.toContain("setUseProjectedLabels");
     expect(source).not.toContain("map.isStyleLoaded()");
     expect(source).not.toContain("map.setStyle(TEST_MAP_STYLE)");
@@ -164,5 +197,19 @@ describe("PlaceNameMap component contract", () => {
     expect(source).toContain("aria-live");
     expect(source).toContain("names in view");
     expect(styles).toContain("prefers-reduced-motion: reduce");
+  });
+
+  it("offers an explicit satellite choice with branding and source-specific OneMap fallback", () => {
+    expect(source).toContain('<BasemapMenu');
+    expect(source).toContain('open={basemapMenuOpen}');
+    expect(source).toContain('onOpenChange={setBasemapMenuOpen}');
+    expect(source).not.toContain('<select');
+    expect(source).not.toContain('aria-pressed={basemapMode === "satellite"}');
+    expect(source).toContain("MAPTILER_LOGO_URL");
+    expect(source).toContain('Reflect.get(event, "sourceId") !== MAPTILER_SATELLITE_SOURCE_ID');
+    expect(source).toContain("OneMap is still available");
+    expect(source).not.toMatch(/google.*tiles|mt[0-3]\.google/i);
+    expect(styles).toContain(".basemap-menu button[aria-checked=\"true\"]");
+    expect(styles).toContain(".maptiler-logo");
   });
 });

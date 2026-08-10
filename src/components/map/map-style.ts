@@ -31,6 +31,47 @@ export const ONEMAP_GREY_STYLE: StyleSpecification = {
   ],
 };
 
+export const MAPTILER_SATELLITE_SOURCE_ID = "maptiler-satellite";
+export const MAPTILER_LOGO_URL = "https://api.maptiler.com/resources/logo.svg";
+export const MAPTILER_ATTRIBUTION =
+  '<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a>';
+
+export type BasemapMode = "map" | "satellite";
+
+export function mapTilerSatelliteTileJsonUrl(apiKey: string) {
+  return `https://api.maptiler.com/tiles/satellite-v2/tiles.json?key=${encodeURIComponent(apiKey.trim())}`;
+}
+
+export function createMapTilerSatelliteStyle(apiKey: string): StyleSpecification {
+  return {
+    version: 8,
+    name: "MapTiler Satellite — subdued",
+    sources: {
+      [MAPTILER_SATELLITE_SOURCE_ID]: {
+        type: "raster",
+        url: mapTilerSatelliteTileJsonUrl(apiKey),
+        tileSize: 256,
+        bounds: [103.535, 1.144, 104.502, 1.494],
+        attribution: MAPTILER_ATTRIBUTION,
+      },
+    },
+    layers: [
+      {
+        id: "maptiler-satellite-basemap",
+        type: "raster",
+        source: MAPTILER_SATELLITE_SOURCE_ID,
+        paint: {
+          "raster-saturation": -0.32,
+          "raster-contrast": -0.08,
+          "raster-brightness-min": 0.08,
+          "raster-brightness-max": 0.88,
+          "raster-opacity": 0.92,
+        },
+      },
+    ],
+  };
+}
+
 export function resolveMapStyle(configuredStyle?: string) {
   if (!configuredStyle || configuredStyle === "onemap-grey") {
     return ONEMAP_GREY_STYLE;
@@ -39,6 +80,24 @@ export function resolveMapStyle(configuredStyle?: string) {
     return TEST_MAP_STYLE;
   }
   return configuredStyle;
+}
+
+export function canUseMapTilerSatellite(configuredStyle?: string, apiKey?: string) {
+  if (!apiKey?.trim()) return false;
+  if (configuredStyle === "test") return apiKey === "test";
+  return !configuredStyle || configuredStyle === "onemap-grey";
+}
+
+export function resolveBasemapStyle(
+  mode: BasemapMode,
+  configuredStyle?: string,
+  mapTilerApiKey?: string,
+) {
+  if (mode !== "satellite" || !canUseMapTilerSatellite(configuredStyle, mapTilerApiKey)) {
+    return resolveMapStyle(configuredStyle);
+  }
+  if (configuredStyle === "test") return TEST_MAP_STYLE;
+  return createMapTilerSatelliteStyle(mapTilerApiKey!);
 }
 
 export const usesDeterministicTestStyle = (configuredStyle?: string) =>
