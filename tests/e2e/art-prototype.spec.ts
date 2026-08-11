@@ -21,10 +21,23 @@ test.afterAll(async () => {
   await client.$disconnect();
 });
 
+async function expectNamesSummaryTopAlignedWithStatement(page: import("@playwright/test").Page) {
+  const [statementBox, summaryBox] = await Promise.all([
+    page.locator(".artwork-statement").boundingBox(),
+    page.locator(".names-in-view summary").boundingBox(),
+  ]);
+  expect(statementBox).toBeTruthy();
+  expect(summaryBox).toBeTruthy();
+  expect(Math.abs(statementBox!.y - summaryBox!.y)).toBeLessThanOrEqual(1);
+}
+
 async function enterMap(page: import("@playwright/test").Page) {
   await page.goto("/");
   const enter = page.getByRole("button", { name: "Enter the map" });
-  if (await enter.isVisible()) await enter.click();
+  if (await enter.isVisible()) {
+    await expectNamesSummaryTopAlignedWithStatement(page);
+    await enter.click();
+  }
   await expect(page.locator(".names-in-view summary")).toContainText("names in view");
 }
 
@@ -62,7 +75,76 @@ async function contrastRatio(page: import("@playwright/test").Page, selector: st
   });
 }
 
+async function backgroundAlpha(page: import("@playwright/test").Page, selector: string) {
+  return page.locator(selector).evaluate((element) => {
+    const parts = getComputedStyle(element).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [];
+    return parts[3] ?? 1;
+  });
+}
+
+async function expectExpandedNamesClearOfMapControls(page: import("@playwright/test").Page) {
+  const details = page.locator(".names-in-view");
+  if ((await details.getAttribute("open")) !== null) {
+    await details.locator("summary").click();
+    await expect(details).not.toHaveAttribute("open", "");
+  }
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+  const collapsedBox = await details.boundingBox();
+  const collapsedSummaryBox = await details.locator("summary").boundingBox();
+  const collapsedZoomBox = await page.locator(".maplibregl-ctrl-top-right").boundingBox();
+  const collapsedAttributionBox = await page.locator(".maplibregl-ctrl-bottom-right").boundingBox();
+  expect(collapsedBox).toBeTruthy();
+  expect(collapsedSummaryBox).toBeTruthy();
+  if (collapsedZoomBox) {
+    expect(collapsedZoomBox.y + collapsedZoomBox.height).toBeLessThanOrEqual(collapsedBox!.y);
+  }
+  if (collapsedAttributionBox && collapsedAttributionBox.height >= 1) {
+    expect(collapsedBox!.y + collapsedBox!.height).toBeLessThanOrEqual(collapsedAttributionBox.y);
+  }
+  await details.locator("summary").click();
+  await expect(details).toHaveAttribute("open", "");
+  await expect.poll(async () => {
+    const [namesBox, summaryBox, zoomBox, headerBox, attributionBox] = await Promise.all([
+      details.boundingBox(),
+      details.locator("summary").boundingBox(),
+      page.locator(".maplibregl-ctrl-top-right").boundingBox(),
+      page.locator(".artwork-header nav").boundingBox(),
+      page.locator(".maplibregl-ctrl-bottom-right").boundingBox(),
+    ]);
+    if (!namesBox || !summaryBox || !zoomBox || !headerBox || !collapsedSummaryBox) return false;
+    const clearsHeader = zoomBox.y >= headerBox.y + headerBox.height;
+    const clearsNames = zoomBox.y + zoomBox.height <= namesBox.y;
+    const clearsAttribution = !attributionBox || attributionBox.height < 1
+      || namesBox.y + namesBox.height <= attributionBox.y;
+    const keepsSummaryStationary = Math.abs(summaryBox.x - collapsedSummaryBox.x) <= 1
+      && Math.abs(summaryBox.y - collapsedSummaryBox.y) <= 1
+      && Math.abs(summaryBox.width - collapsedSummaryBox.width) <= 1;
+    return clearsHeader && clearsNames && clearsAttribution && keepsSummaryStationary;
+  }).toBe(true);
+  await details.locator("summary").click();
+  await expect(details).not.toHaveAttribute("open", "");
+}
+
 test("seeded map, text fallback, Random exploration, and mobile viewport remain calm", async ({ page }) => {
+  await client.placeName.createMany({
+    data: [
+      {
+        name: `${TEST_PREFIX} Tenth name`,
+        displayLatitude: 1.292,
+        displayLongitude: 103.848,
+        locationPrecision: "Exact",
+      },
+      {
+        name: `${TEST_PREFIX} A deliberately long community name that wraps inside the rail`,
+        displayLatitude: 1.294,
+        displayLongitude: 103.852,
+        locationPrecision: "Approximate",
+      },
+    ],
+  });
+  await page.setViewportSize({ width: 1280, height: 560 });
   const mapTilerRequests: string[] = [];
   await page.route("https://api.maptiler.com/**", async (route) => {
     mapTilerRequests.push(route.request().url());
@@ -73,7 +155,48 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
     });
   });
   await enterMap(page);
-  await expect(page.getByText("The Steps That Keep the Evening", { exact: true }).first()).toBeVisible();
+  const loadedCount = Number((await page.locator(".names-in-view summary").textContent())?.match(/\d+/)?.[0]);
+  expect(loadedCount).toBeGreaterThanOrEqual(10);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.locator(".projected-name-layer button:visible").first()).toBeVisible();
+  const browseVeilAlpha = await backgroundAlpha(page, ".basemap-veil");
+  expect(browseVeilAlpha).toBeGreaterThan(0.45);
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await expectExpandedNamesClearOfMapControls(page);
+  const railDetails = page.locator(".names-in-view");
+  const stationarySummaryBox = await railDetails.locator("summary").boundingBox();
+  await railDetails.locator("summary").click();
+  const listScroller = railDetails.locator(":scope > div");
+  await expect(listScroller).toHaveCSS("overflow-y", "auto");
+  const longNameButton = railDetails.getByRole("button", { name: /deliberately long community name/ });
+  const longNameWrap = await longNameButton.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+    height: element.getBoundingClientRect().height,
+    lineHeight: Number.parseFloat(getComputedStyle(element).lineHeight),
+  }));
+  expect(longNameWrap.scrollWidth).toBeLessThanOrEqual(longNameWrap.clientWidth + 1);
+  expect(longNameWrap.height).toBeGreaterThan(longNameWrap.lineHeight);
+  await railDetails.locator(":scope > div button").first().click();
+  await expect(railDetails).not.toHaveAttribute("open", "");
+  await expect(page.locator(".name-reading")).toBeVisible();
+  await expect(railDetails.locator(":scope > div")).not.toBeVisible();
+  const [selectedSummaryBox, readingBox, readingAttributionBox] = await Promise.all([
+    railDetails.locator("summary").boundingBox(),
+    page.locator(".name-reading").boundingBox(),
+    page.locator(".maplibregl-ctrl-bottom-right").boundingBox(),
+  ]);
+  expect(selectedSummaryBox).toBeTruthy();
+  expect(readingBox).toBeTruthy();
+  expect(Math.abs(selectedSummaryBox!.x - stationarySummaryBox!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(selectedSummaryBox!.y - stationarySummaryBox!.y)).toBeLessThanOrEqual(1);
+  if (readingAttributionBox && readingAttributionBox.height >= 1) {
+    expect(readingBox!.y + readingBox!.height).toBeLessThanOrEqual(readingAttributionBox.y);
+  }
+  await railDetails.locator("summary").click();
+  await expect(railDetails).toHaveAttribute("open", "");
+  await expect(page.locator(".name-reading")).toHaveCount(0);
+  await railDetails.locator("summary").click();
   const basemapTrigger = page.getByRole("button", { name: "Map background: Map" });
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await basemapTrigger.click();
@@ -88,7 +211,23 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   await satelliteOption.click();
   await expect(page.getByRole("button", { name: "Map background: Satellite" })).toBeVisible();
   await expect(page.getByRole("link", { name: "MapTiler satellite imagery" })).toBeVisible();
-  await expect(page.getByText("The Steps That Keep the Evening", { exact: true }).first()).toBeVisible();
+  await expect(page.locator(".projected-name-layer button:visible").first()).toBeVisible();
+  const broadSatelliteAlpha = await backgroundAlpha(page, ".basemap-veil");
+  expect(broadSatelliteAlpha).toBeGreaterThan(0.45);
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  for (let step = 0; step < 4; step += 1) await zoomIn.click();
+  await expect.poll(async () => Number(await page.locator(".basemap-veil").getAttribute("data-zoom")))
+    .toBeGreaterThanOrEqual(15.9);
+  await expect.poll(() => backgroundAlpha(page, ".basemap-veil")).toBeLessThan(0.12);
+  const detailedSatelliteAlpha = await backgroundAlpha(page, ".basemap-veil");
+  await page.getByRole("button", { name: "Give a place another name" }).click();
+  await expect.poll(() => backgroundAlpha(page, ".basemap-veil")).toBeLessThan(0.05);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect.poll(() => backgroundAlpha(page, ".basemap-veil")).toBeCloseTo(detailedSatelliteAlpha, 2);
+  const zoomOut = page.getByRole("button", { name: "Zoom out" });
+  for (let step = 0; step < 4; step += 1) await zoomOut.click();
+  await expect.poll(() => backgroundAlpha(page, ".basemap-veil")).toBeGreaterThan(0.45);
+  await expectExpandedNamesClearOfMapControls(page);
   expect(mapTilerRequests.some((url) => url.includes("/tiles/") || url.includes("/maps/"))).toBe(false);
   await page.getByRole("button", { name: "Map background: Satellite" }).click();
   await page.getByRole("menuitemradio", { name: "Map" }).click();
@@ -105,6 +244,7 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   if (await page.getByRole("button", { name: "Enter the map" }).isVisible()) {
+    await expectNamesSummaryTopAlignedWithStatement(page);
     await page.getByRole("button", { name: "Enter the map" }).click();
   }
   await page.getByRole("button", { name: "Map background: Map" }).click();
@@ -114,9 +254,12 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   expect(mobileMenuBox!.x + mobileMenuBox!.width).toBeLessThanOrEqual(390);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu", { name: "Map background options" })).toHaveCount(0);
+  await expectExpandedNamesClearOfMapControls(page);
   await expect(page.getByRole("button", { name: "Give a place another name" })).toBeVisible();
   await page.getByRole("button", { name: "Give a place another name" }).click();
   await expect(page.getByRole("region", { name: "Choose the place" })).toBeVisible();
+  await expect(page.locator(".map-artwork")).toHaveAttribute("data-placement-step", "selecting");
+  await expect.poll(() => backgroundAlpha(page, ".basemap-veil")).toBeLessThan(browseVeilAlpha);
   await expect(page.locator(".placement-crosshair")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Locate me" })).toBeVisible();
@@ -130,6 +273,7 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   expect(selectionBox!.y + selectionBox!.height).toBeLessThanOrEqual(844 - 48);
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("region", { name: "Choose the place" })).toHaveCount(0);
+  await expect.poll(() => backgroundAlpha(page, ".basemap-veil")).toBe(browseVeilAlpha);
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Give a place another name" }).click();
   await page.getByRole("button", { name: "Use this place" }).click();

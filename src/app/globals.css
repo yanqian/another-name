@@ -27,6 +27,8 @@ button {
 }
 
 .map-artwork {
+  --reading-top: clamp(9.5rem, 28vh, 14rem);
+  --reading-bottom: 6.5rem;
   position: relative;
   min-height: 100svh;
   overflow: hidden;
@@ -38,10 +40,24 @@ button {
   inset: 0;
 }
 
+.basemap-veil {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(243, 240, 231, var(--veil-alpha, 0.52));
+  backdrop-filter:
+    saturate(var(--veil-saturation, 0.45))
+    contrast(var(--veil-contrast, 0.88));
+  transition:
+    background-color 240ms ease,
+    backdrop-filter 240ms ease;
+}
+
 .projected-name-layer {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
 }
@@ -62,8 +78,11 @@ button {
   line-height: 1.05;
   text-align: center;
   text-shadow:
-    -1px -1px 0 rgba(246, 242, 231, 0.92),
-    1px 1px 0 rgba(246, 242, 231, 0.92);
+    -1px -1px 0 rgba(246, 242, 231, 0.96),
+    1px -1px 0 rgba(246, 242, 231, 0.96),
+    -1px 1px 0 rgba(246, 242, 231, 0.96),
+    1px 1px 0 rgba(246, 242, 231, 0.96),
+    0 0 4px rgba(246, 242, 231, 0.72);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -93,9 +112,10 @@ button {
 .artwork-statement,
 .map-status,
 .name-reading,
-.names-in-view {
+.names-in-view,
+.names-rail {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   color: #30271f;
 }
 
@@ -207,7 +227,7 @@ button {
 .maptiler-logo,
 .basemap-notice {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
 }
 
 .maptiler-logo {
@@ -240,7 +260,7 @@ button {
 
 .placement-crosshair {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: 50%;
   left: 50%;
   width: 2.25rem;
@@ -348,11 +368,11 @@ button {
 .placement-actions button:disabled { opacity: 0.55; cursor: wait; }
 
 .artwork-statement {
-  top: 50%;
+  top: var(--reading-top);
   left: 50%;
   width: min(31rem, calc(100% - 2rem));
   padding: 1.5rem;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   background: rgba(239, 235, 224, 0.94);
   box-shadow: 0 1.25rem 4rem rgba(47, 39, 31, 0.14);
   backdrop-filter: blur(12px);
@@ -397,9 +417,12 @@ button {
 }
 
 .name-reading {
-  right: 1.25rem;
-  bottom: 4.25rem;
-  width: min(24rem, calc(100% - 2.5rem));
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  max-height: calc(100% - 3.2rem);
+  overflow: auto;
   padding: 1.25rem 2.75rem 1.25rem 1.25rem;
   background: rgba(244, 240, 229, 0.94);
   backdrop-filter: blur(10px);
@@ -433,10 +456,28 @@ button {
   text-underline-offset: 0.18em;
 }
 
-.names-in-view {
+.names-rail {
+  top: var(--reading-top);
   right: 1.25rem;
-  bottom: 1.25rem;
-  max-width: min(22rem, calc(100% - 2.5rem));
+  bottom: var(--reading-bottom);
+  width: min(22rem, calc(100% - 2.5rem));
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+.names-rail > * {
+  pointer-events: auto;
+}
+
+.names-in-view {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  min-height: 0;
   background: rgba(244, 240, 229, 0.9);
   font-family: ui-sans-serif, system-ui, sans-serif;
   font-size: 0.76rem;
@@ -445,10 +486,20 @@ button {
 .names-in-view summary {
   padding: 0.5rem 0.65rem;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.names-in-view[open] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .names-in-view > div {
-  max-height: 35vh;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
   overflow: auto;
   padding: 0 0.65rem 0.55rem;
 }
@@ -460,11 +511,28 @@ button {
   border: 0;
   background: transparent;
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 .maplibregl-ctrl-attrib {
   font-size: 10px;
+}
+
+.map-canvas .maplibregl-ctrl-top-left,
+.map-canvas .maplibregl-ctrl-top-right,
+.map-canvas .maplibregl-ctrl-bottom-left,
+.map-canvas .maplibregl-ctrl-bottom-right {
+  z-index: 4;
+}
+
+.map-canvas .maplibregl-ctrl-top-right {
+  top: 5rem;
+  right: 1.25rem;
+}
+
+.map-canvas .maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: 0;
 }
 
 .maplibregl-ctrl-bottom-right {
@@ -667,6 +735,11 @@ body {
 :where(.explore-page, .about-page) :focus-visible { outline: 3px solid #6f442d; outline-offset: 4px; }
 
 @media (max-width: 640px) {
+  .map-artwork {
+    --reading-top: 13.5rem;
+    --reading-bottom: 6.5rem;
+  }
+
   .artwork-header {
     top: 0.75rem;
     left: 0.75rem;
@@ -678,15 +751,14 @@ body {
     bottom: 0.75rem;
   }
 
-  .names-in-view {
+  .names-rail {
     right: 0.75rem;
-    bottom: 0.75rem;
+    width: calc(100% - 1.5rem);
   }
 
-  .name-reading {
+  .map-canvas .maplibregl-ctrl-top-right {
+    top: 9rem;
     right: 0.75rem;
-    bottom: 3.75rem;
-    width: calc(100% - 1.5rem);
   }
 
   .artwork-header nav {

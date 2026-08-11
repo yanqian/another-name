@@ -353,6 +353,167 @@
       "depends_on": [
         "F016"
       ]
+    },
+    {
+      "id": "F018",
+      "title": "Quiet the basemap beneath community names",
+      "description": "Add a state-aware paper-toned geographic veil that preserves usable real-world context while making community names the primary artwork.",
+      "acceptance": [
+        "The full OneMap and Satellite canvas is covered by a warm, pointer-transparent project-owned veil that leaves geography recognizable while community points and names render crisply above it.",
+        "Entering the choose-place step visibly lightens the veil so roads and physical context are easier to use, while cancelling, confirming, or browsing restores the quieter treatment without changing placement behavior.",
+        "MapLibre controls, required provider attribution, OneMap attribution, and MapTiler branding remain readable, operable, and stacked above the veil on desktop and mobile, with reduced-motion behavior preserved.",
+        "Focused source contracts and deterministic Playwright prove canvas/veil/name/interface ordering, state-dependent strength, restored browse state, visible names, unchanged map switching, and no live provider quota use.",
+        "Lint, type checking, all tests, production build, root recovery, live OneMap and Satellite visual inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, provider, API, persistence, or compact-map change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": [
+        "F017"
+      ]
+    },
+    {
+      "id": "F019",
+      "title": "Separate the names list from map attribution",
+      "description": "Reserve a responsive control safe area so the expanded names list never covers provider attribution, branding, or MapLibre navigation.",
+      "acceptance": [
+        "Expanding names in view moves and bounds the list above the full MapLibre bottom-right control and attribution area instead of covering it, while the collapsed summary retains its compact accepted position.",
+        "Every visible name remains readable, scrollable, and selectable within the viewport while OneMap/MapTiler branding, required provider attribution links, and zoom controls remain fully visible and operable.",
+        "The separation holds on desktop and narrow mobile viewports for both Map and Satellite without changing list contents, map interaction, keyboard/touch semantics, or provider configuration.",
+        "Focused CSS/source contracts and deterministic Playwright bounding-box checks prove the expanded-only safe area, non-intersection, internal scrolling, and unchanged collapsed state.",
+        "Lint, type checking, all tests, production build, root recovery, live OneMap/Satellite visual inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, API, persistence, or compact-map change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": [
+        "F018"
+      ]
+    },
+    {
+      "id": "F020",
+      "title": "Move zoom beneath the upper navigation",
+      "description": "Separate zoom from the provider-attribution footer by placing it below the upper-right artwork navigation on desktop and mobile.",
+      "acceptance": [
+        "The full-map NavigationControl uses MapLibre's top-right position and is visually placed beneath, rather than over, the artwork header navigation on desktop and narrow mobile viewports.",
+        "Zoom remains keyboard-, pointer-, and touch-operable with its existing icons/focus behavior while OneMap/MapTiler attribution remains alone and unobscured in the lower-right provider area.",
+        "The expanded names list occupies a distinct zone below the zoom control and above attribution, with no intersection among header, zoom, list, provider branding, or viewport edges in Map and Satellite modes.",
+        "Focused source contracts and deterministic Playwright bounding boxes prove top-right placement, responsive header clearance, zoom/list separation, and unchanged collapsed/list/provider behavior.",
+        "Lint, type checking, all tests, production build, root recovery, live OneMap/Satellite visual inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, behavior, API, persistence, or compact-map change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P1",
+      "depends_on": [
+        "F019"
+      ]
+    },
+    {
+      "id": "F021",
+      "title": "Anchor collapsed names above attribution",
+      "description": "Use one provider-safe lower-right anchor for both collapsed and expanded names so the summary never falls below OneMap/MapTiler attribution.",
+      "acceptance": [
+        "The collapsed names-in-view summary sits above the complete visible OneMap or MapTiler attribution/branding box on desktop and narrow mobile viewports.",
+        "Expanding the details panel grows it upward from the same lower edge, and collapsing returns to the same provider-safe anchor without crossing below attribution.",
+        "Zoom remains above the names zone, expanded content remains internally scrollable and viewport-contained, and list contents, selection, keyboard/touch semantics, map interaction, and provider configuration remain unchanged.",
+        "Focused CSS contracts and deterministic Playwright bounding boxes verify closed and open attribution clearance plus a stable lower edge for Map and Satellite without live quota use.",
+        "Lint, type checking, all tests, production build, root recovery, live OneMap/Satellite visual inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, API, persistence, compact-map, or provider change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F020"
+      ]
+    },
+    {
+      "id": "F022",
+      "title": "Keep the names summary visually stationary",
+      "description": "Anchor a responsive fixed-width names panel below zoom so its summary stays at the same x/y position while rows expand downward.",
+      "acceptance": [
+        "Within desktop and narrow mobile viewports, the collapsed names-in-view summary and the same summary after expansion have invariant x/y coordinates and width within a one-pixel rendering tolerance.",
+        "Opening reveals list rows downward beneath the stationary summary, and closing removes those rows without moving or shrinking the summary toward the lower-right corner.",
+        "Both states remain below zoom; the expanded panel remains internally scrollable, viewport-contained, and above visible OneMap/MapTiler attribution and branding for Map and Satellite.",
+        "Focused CSS contracts and deterministic Playwright bounding boxes verify responsive top anchoring, stable width, invariant summary geometry, and control clearance without live provider quota use.",
+        "Lint, type checking, all tests, production build, root recovery, live OneMap/Satellite visual inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, API, persistence, compact-map, provider, or list-content change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F021"
+      ]
+    },
+    {
+      "id": "F023",
+      "title": "Center the names summary vertically",
+      "description": "Lower the stationary names summary so its vertical midpoint aligns with the centered opening artwork statement.",
+      "acceptance": [
+        "On desktop and narrow mobile opening screens, the names-in-view summary and the artwork statement panel have vertically aligned centers within one pixel while the names control remains right-aligned.",
+        "After entering the map, the summary retains that lower center-line anchor; opening and closing continues to preserve its x/y/width while rows expand downward.",
+        "Zoom remains above both names states, and the expanded internally scrollable panel remains viewport-contained and above OneMap/MapTiler attribution for Map and Satellite.",
+        "Focused CSS contracts and deterministic Playwright geometry verify the shared center anchor, desktop/mobile statement alignment, stationary toggle behavior, and control clearance without live quota use.",
+        "Lint, type checking, all tests, production build, root recovery, live OneMap/Satellite visual inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, API, persistence, provider, compact-map, horizontal-position, or list-content change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F022"
+      ]
+    },
+    {
+      "id": "F024",
+      "title": "Unify the names list and selected reading",
+      "description": "Create one top-aligned, collision-safe right rail whose dynamic viewport list and selected-name reading are mutually exclusive and remain above provider attribution.",
+      "acceptance": [
+        "On desktop, short-height, and narrow-mobile opening screens, the names summary top edge aligns with the artwork statement top edge within one pixel, then retains invariant x/y/width across collapsed, expanded-list, and selected-reading states.",
+        "The names list and selected reading are controlled mutually exclusive modes: choosing a list or map name closes the list and shows its reading below the stationary summary, while reopening the list dismisses the reading and closing either returns to the compact summary.",
+        "The summary count reflects loaded viewport data rather than nine fixed homepage items; ten or more rows remain bounded and internally scrollable, and long individual names wrap naturally without truncation or horizontal overflow.",
+        "Zoom remains above the rail, and both the expanded list and selected reading remain viewport-contained and above visible OneMap/MapTiler attribution and branding for Map and Satellite.",
+        "Focused React/CSS contracts, deterministic Playwright geometry and ten-name short-viewport coverage, lint, type checking, all tests, production build, root recovery, live OneMap/Satellite inspection, git diff validation, and independent cold Evaluator evidence pass without an API, persistence, ordering, provider, or dependency change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F023"
+      ]
+    },
+    {
+      "id": "F025",
+      "title": "Reveal satellite detail with zoom and intent",
+      "description": "Fade the quiet Satellite veil continuously at detailed zooms and nearly clear it during deliberate place selection while preserving the broad-scale artwork treatment.",
+      "acceptance": [
+        "Satellite browse mode retains the accepted veil through zoom 13, then continuously and monotonically interpolates to a faint high-detail treatment by zoom 16, with deterministic clamping and no name-count dependency or abrupt threshold switch.",
+        "OneMap browse strength remains unchanged across zoom, while entering the selecting stage makes either basemap nearly clear and cancelling or confirming restores the correct current basemap/zoom-derived browse strength.",
+        "Community names, halos, map controls, provider branding, attribution, placement interaction, fallback behavior, desktop/mobile layout, and reduced-motion behavior remain readable and operable above the pointer-transparent veil.",
+        "Focused unit/source tests cover endpoints, midpoint monotonicity, clamping, OneMap invariance, selecting override, and variable-driven CSS; deterministic Playwright measures Satellite zoom fading, zoom-out restoration, selection restoration, and zero live MapTiler quota use.",
+        "Lint, type checking, all tests, production build, root recovery, live broad/high-zoom/selecting OneMap/Satellite inspection, git diff validation, and independent cold Evaluator evidence pass without a dependency, API, persistence, provider-style, label-threshold, compact-map, or manual-toggle change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F018",
+        "F024"
+      ]
     }
   ]
 }

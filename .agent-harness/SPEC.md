@@ -564,3 +564,179 @@ Implementation paths: A focused project-owned basemap menu component under `src/
 Verification surface: Component tests cover open/close, current value, selection, Escape, outside click, arrow navigation, and focus return; source/accessibility contracts reject native `select` and require menu-button semantics; deterministic Playwright opens the menu, verifies Satellite is directly below Map, switches both ways without live quota, and checks narrow viewport containment; live browser screenshots compare the closed and open control with the existing header style; lint, type checking, full root recovery, `git diff --check`, and cold evaluator evidence pass.
 
 Decomposition decision: F017 is separate from accepted F016 because it replaces the native control implementation and introduces a focused keyboard/focus interaction boundary, but it remains one coherent frontend refinement with one visual and interaction verification surface.
+
+## 28. F018 Normalized Requirement
+
+Goal: Make community-contributed names the unmistakable primary artwork by quieting the information-dense OneMap and Satellite geography without removing the geographic context visitors need.
+
+Scope included: A full-map paper-toned translucent veil between the basemap and community-name layer; stronger muting during ordinary browsing; automatically lighter muting while the visitor is choosing a place; a slightly stronger paper halo around community names; unchanged MapLibre controls, provider branding, and required attribution above the veil; OneMap, Satellite, desktop, mobile, and reduced-motion behavior; deterministic and live visual verification.
+
+Scope excluded: Hiding or removing all geography, changing OneMap or MapTiler providers/styles/credentials, editing compact detail maps, adding a user-facing opacity control, persisting visual preferences, changing name typography or size, changing placement/data/privacy flows, and database or API work.
+
+Core flows: A visitor enters the map and can still recognize roads, coast, and land context, but those features recede beneath a warm paper veil while community names stay crisp above it. When the visitor enters the choose-place step, the veil becomes lighter so nearby roads and physical context are easier to use while panning beneath the crosshair. Cancelling, confirming, or returning to browse restores the quieter artwork state. Switching between Map and Satellite retains the same layer hierarchy.
+
+Constraints: The veil must be a project-owned, pointer-transparent visual layer rather than a destructive provider-style mutation; its DOM and stacking order must be basemap, veil, community names, then interface/controls; MapLibre navigation and attribution, OneMap attribution, and MapTiler branding must remain readable and operable above it; the muted map must remain recognizably geographic; the selecting state must reveal more rather than eliminate the treatment; state changes respect reduced-motion preferences; no new dependency or live quota use in automation.
+
+Ambiguities or assumptions: “方案 1” means a warm translucent geographic-context veil rather than deleting labels from provider tiles. The initial visual calibration uses a visibly stronger browse treatment and a substantially lighter selecting treatment, with the writing state returning to browse strength because the map is no longer being positioned. Exact opacity and filtering may be tuned during live visual QA while preserving this hierarchy and behavior.
+
+Required capabilities: Existing F005/F011/F015 full-map layers, F010 placement-stage state, CSS stacking/backdrop filtering with a solid-color fallback, existing deterministic projected labels, Playwright computed-style/interaction coverage, live OneMap and optional MapTiler visual access, and the Harness cold evaluator.
+
+Implementation paths: `src/components/map/PlaceNameMap.tsx` for the semantic veil layer; `src/app/globals.css` for stacking, state-specific visual strength, label halo, controls, and reduced motion; focused map source contracts and the existing seeded Playwright journey; concise architecture/testing notes only if the durable contract needs clarification; and Harness coding/evaluation records.
+
+Verification surface: Source contracts prove the veil is pointer-transparent and ordered between canvas and names while controls/attribution remain elevated; Playwright proves the browse veil exists, selecting reduces its opacity/filtering, cancellation restores it, names remain visible, and the mobile flow is unchanged; live OneMap and Satellite screenshots verify community-name primacy and usable geography; lint, type checking, all tests, production build, root recovery, `git diff --check`, and independent cold Evaluator evidence pass.
+
+Decomposition decision: F018 remains one feature because the veil, placement-state adjustment, label halo, stacking rules, and visual tests are one coherent frontend hierarchy behavior with a single implementation and acceptance surface; there is no independent provider, data, or infrastructure capability to split out.
+
+## 29. F019 Normalized Requirement
+
+Goal: Keep the expanded “names in view” list fully readable without covering OneMap/MapTiler attribution, provider marks, or MapLibre navigation controls.
+
+Scope included: The full-map browse screen's collapsed and expanded names list; a responsive bottom safe area for the expanded list; bounded internal scrolling; OneMap and Satellite provider attribution/branding; MapLibre zoom controls; desktop and mobile layout regression coverage; live visual verification.
+
+Scope excluded: Changing provider attribution content, hiding or restyling provider marks, moving MapLibre controls to a new corner, redesigning the names list, changing list contents/order, changing map layers, compact detail maps, persistence, or API behavior.
+
+Core flows: A visitor expands “names in view” and reads or selects every visible name while the provider mark, legal attribution, and zoom controls remain unobscured below it. Closing the list returns to the compact summary position. The same separation holds on narrow mobile viewports and for both OneMap and Satellite.
+
+Constraints: Required provider attribution must remain visible and interactive; the names list must not merely cover it with a higher z-index; long lists scroll internally and stay within the viewport; the collapsed control remains compact; existing map/name interaction, keyboard semantics, and touch behavior are unchanged; no dependency or provider configuration change.
+
+Ambiguities or assumptions: The overlap occurs only when the details element is expanded, so the compact closed summary may retain its accepted lower-corner position. The expanded panel may move upward to reserve a fixed responsive control safe area; this is preferable to relocating provider-owned controls or reducing their visibility.
+
+Required capabilities: Existing semantic `details` element and CSS `[open]` state, MapLibre control container, responsive CSS, deterministic Playwright bounding-box assertions, live OneMap/MapTiler rendering, and the Harness cold evaluator.
+
+Implementation paths: `src/app/globals.css` for expanded-state safe-area positioning and bounded scrolling; `tests/unit/place-name-display.test.ts` for the layout contract; `tests/e2e/art-prototype.spec.ts` for no-overlap geometry on desktop/mobile; Harness coding/evaluation records.
+
+Verification surface: Source contracts require an expanded-only safe area; Playwright expands the list and proves its box does not intersect the MapLibre bottom-right control box while names remain usable; live OneMap and Satellite screenshots verify provider marks and attribution are unobscured; lint, type checking, all tests, production build, root recovery, `git diff --check`, and cold Evaluator evidence pass.
+
+Decomposition decision: F019 is one focused responsive-layout repair with one CSS boundary and one visual/browser verification surface, so there is no independent capability to split out.
+
+## 30. F020 Normalized Requirement
+
+Goal: Give zoom its own intentional map position beneath the upper-right navigation, leaving the lower-right area as a quiet legal-attribution footer rather than a mixed control stack.
+
+Scope included: The full-map MapLibre zoom control position; responsive spacing beneath the artwork header navigation; separation from OneMap/MapTiler attribution; compatibility with collapsed and expanded names lists; desktop/mobile Map and Satellite layout verification.
+
+Scope excluded: Changing zoom behavior or icons, adding compass/geolocation controls, changing provider attribution or branding, moving compact detail-map controls, redesigning header actions, changing map layers/data, persistence, or APIs.
+
+Core flows: A visitor sees zoom controls below the upper-right navigation and can operate them without colliding with the header. The names list may expand below the zoom area while legal provider attribution remains alone at the bottom. Map/Satellite switching and mobile header stacking preserve those three distinct zones.
+
+Constraints: Use MapLibre's supported top-right control position; keep zoom keyboard/touch operability and visible focus; preserve provider attribution in its provider-owned lower-right container; avoid overlap with the responsive header navigation, expanded names list, notices, and viewport edges; no new dependency.
+
+Ambiguities or assumptions: “放到上面相同的位置” is implemented as the previously agreed upper-right location directly below the header actions, not inside the names panel. Desktop uses a compact offset beneath the single-row header, while mobile uses a larger offset beneath the vertically stacked navigation. The F019 expanded-list safe area may be reduced only where attribution height remains safely accounted for.
+
+Required capabilities: Existing MapLibre `addControl` position support, responsive CSS, semantic header geometry, deterministic Playwright bounding boxes, live OneMap/MapTiler visual rendering, and Harness cold evaluation.
+
+Implementation paths: `src/components/map/PlaceNameMap.tsx` for the supported control position; `src/app/globals.css` for desktop/mobile top-right offsets and attribution/list separation; focused source contracts and seeded Playwright geometry; Harness run evidence.
+
+Verification surface: Source contracts require `top-right`; Playwright proves the zoom box sits below header navigation, above the expanded names panel, and separately from bottom attribution at desktop and 390px; live OneMap/Satellite screenshots confirm the intended composition; lint, type checking, all tests, production build, root recovery, `git diff --check`, and cold Evaluator evidence pass.
+
+Decomposition decision: F020 is one coherent control-placement refinement with a single MapLibre/CSS and browser geometry surface; it does not introduce an independently valuable provider, data, or infrastructure capability.
+
+## 31. F021 Normalized Requirement
+
+Goal: Keep the “names in view” control above OneMap/MapTiler attribution in both collapsed and expanded states, matching the accepted expanded composition instead of moving the collapsed summary below the provider footer.
+
+Scope included: The full-map names control's collapsed and expanded vertical anchor; desktop and narrow mobile layouts; OneMap and Satellite provider attribution; existing upper-right zoom separation; deterministic bounding-box regression coverage and live visual verification.
+
+Scope excluded: Changing list contents, order, typography, width, expanded height, details semantics, provider attribution, zoom placement, map layers, compact detail maps, persistence, or APIs.
+
+Core flows: A visitor sees the collapsed “names in view” summary above provider attribution. Expanding it grows the panel upward while its lower edge remains on the same safe anchor above attribution. Collapsing it returns to one row at that same anchor, never below the OneMap/MapTiler footer.
+
+Constraints: Both details states must clear the visible provider attribution/branding box; expanded content must remain internally scrollable and within the viewport; zoom remains above the names zone; desktop/mobile and Map/Satellite behavior must agree; no new dependency.
+
+Ambiguities or assumptions: “收起和展开都在上面，第二张图的效果” means both states share the existing expanded-state `bottom` safe-area anchor. Expansion proceeds upward because the element is absolutely positioned from its bottom edge. The provider footer remains in its current provider-owned lower-right location.
+
+Required capabilities: Existing semantic `details` element, responsive CSS, MapLibre attribution containers, deterministic Playwright bounding boxes, live OneMap/MapTiler rendering, and Harness cold evaluation.
+
+Implementation paths: `src/app/globals.css` for one shared collapsed/expanded bottom anchor; `tests/unit/place-name-display.test.ts` for the CSS contract; `tests/e2e/art-prototype.spec.ts` for closed/open geometry at desktop/mobile; Harness coding/evaluation records.
+
+Verification surface: Focused tests reject an expanded-only anchor and prove the collapsed and expanded boxes both end above provider attribution; browser geometry also proves expansion retains the same lower edge and remains below zoom; live OneMap and Satellite inspection confirms the second-reference-image composition; lint, type checking, all tests, production build, root recovery, `git diff --check`, and cold Evaluator evidence pass.
+
+Decomposition decision: F021 is one focused layout correction with one CSS anchor and one shared browser geometry surface, so it remains a single feature.
+
+## 32. F022 Normalized Requirement
+
+Goal: Keep the “names in view” summary in exactly the same visual position when collapsed and expanded, so opening the list does not make the visitor's gaze jump between a lower-right corner and an upper panel heading.
+
+Scope included: The full-map names control's desktop/mobile top-right anchor and width; collapsed/expanded summary coordinates; downward list expansion; clearance below upper-right zoom and above OneMap/MapTiler attribution; Map and Satellite verification.
+
+Scope excluded: Changing list content, ordering, type styling, semantic `details` behavior, zoom placement, provider attribution, map layers, compact detail maps, persistence, or APIs.
+
+Core flows: A visitor sees the collapsed “names in view” summary at a stable point below zoom. Activating it leaves that summary line at the same x/y coordinates and reveals the names downward beneath it. Closing the list removes only the revealed rows; the summary does not move or shrink toward the viewport corner.
+
+Constraints: Use a fixed-width responsive panel and a top anchor rather than content-sized bottom anchoring; expanded content must remain internally scrollable and clear provider attribution; both states must clear zoom; the behavior must agree across desktop/mobile and Map/Satellite; no new dependency.
+
+Ambiguities or assumptions: “和展开时候的位置是一样的” means the summary line's top-left visual position, not merely the panel's edge, is invariant within a viewport. The accepted expanded heading position becomes the anchor and rows expand downward. Responsive desktop and mobile may use different top offsets because the mobile navigation/zoom stack is taller, but toggling within either viewport produces no summary movement.
+
+Required capabilities: Existing semantic `details`, responsive CSS, MapLibre control geometry, deterministic Playwright bounding boxes, live OneMap/MapTiler rendering, and Harness cold evaluation.
+
+Implementation paths: `src/app/globals.css` for responsive top anchoring and stable width; `tests/unit/place-name-display.test.ts` for the CSS contract; `tests/e2e/art-prototype.spec.ts` for invariant summary x/y plus control clearance; Harness coding/evaluation records.
+
+Verification surface: Focused contracts reject bottom anchoring and require responsive top/width rules; Playwright records the summary rectangle before and after expansion and requires invariant x/y while the expanded panel stays between zoom and attribution at desktop/mobile for Map/Satellite; live visual inspection confirms the gaze no longer jumps; lint, type checking, all tests, production build, root recovery, `git diff --check`, and cold Evaluator evidence pass.
+
+Decomposition decision: F022 is one coherent visual-anchor correction with one CSS and geometry-test surface, so it remains a single feature.
+
+## 33. F023 Normalized Requirement
+
+Goal: Move the stationary “names in view” summary lower so its vertical center aligns with the center of the opening “Maps tell us where places are. People tell us what they mean.” statement panel.
+
+Scope included: The full-map names summary's vertical anchor on desktop and mobile; alignment with the centered artwork-statement panel; preservation of invariant collapsed/expanded summary geometry; downward expansion; zoom and provider-attribution clearance; Map and Satellite verification.
+
+Scope excluded: Moving the artwork statement, changing horizontal names placement or width, changing list contents/style/semantics, moving zoom or attribution, map/data/API changes, and compact detail maps.
+
+Core flows: On the opening screen, the names summary's vertical midpoint aligns with the artwork statement panel's vertical midpoint. After entering the map, the summary remains at that lower center-line position. Opening and closing the list leaves the summary fixed while rows reveal downward.
+
+Constraints: Use a viewport-relative center anchor that works across desktop and narrow mobile heights; preserve F022's invariant x/y/width across details states; bound expanded content so it remains above visible provider attribution; keep zoom above the names zone; no new dependency.
+
+Ambiguities or assumptions: “这个框的中间对齐” means vertical-center alignment with the centered artwork statement panel, while the names control stays horizontally right-aligned. Since the statement itself is centered with `top: 50%`, the summary top is offset upward by half its measured line height so the summary center sits at 50%.
+
+Required capabilities: Existing centered artwork statement, stationary responsive details panel, CSS `calc()`/viewport percentages, Playwright geometry, live OneMap/MapTiler rendering, and Harness cold evaluation.
+
+Implementation paths: `src/app/globals.css` for the center-line anchor; `tests/unit/place-name-display.test.ts` for the CSS contract; `tests/e2e/art-prototype.spec.ts` for statement/summary center alignment plus existing stationary/control-clearance geometry; Harness coding/evaluation records.
+
+Verification surface: CSS contracts require a shared viewport-center anchor and reject the former high fixed offsets; Playwright compares statement and summary center-y before entry on desktop/mobile, then retains collapsed/expanded invariant geometry and attribution clearance for Map/Satellite; live visual inspection confirms the requested lower placement; lint, type checking, all tests, build, recovery, `git diff --check`, and cold Evaluator evidence pass.
+
+Decomposition decision: F023 is one focused vertical-position refinement sharing a single CSS and browser-geometry surface, so it remains one feature.
+
+## 34. F024 Normalized Requirement
+
+Goal: Replace the failed center alignment with one collision-safe right-side reading rail whose names summary starts level with the opening statement, whose list and selected-name reading never compete, and whose content always clears provider attribution as real viewport data grows.
+
+Scope included: Top-edge alignment between the opening artwork statement and the names summary; a stationary responsive right rail; controlled mutually exclusive list and selected-name states; automatic list collapse when a name is selected; selected-name dismissal and list reopening behavior; bounded internal scrolling and natural wrapping for dynamic viewport names; OneMap and Satellite attribution clearance; desktop, short-height, and narrow-mobile verification.
+
+Scope excluded: Fixing the homepage to nine seeds, changing viewport query ordering or the existing 200-record repository safety limit, pagination or virtualization, changing public APIs or persistence, changing map-label decluttering, redesigning detail pages, moving provider attribution, changing basemap providers, and changing place-name content or typography outside the right rail.
+
+Core flows: On the opening screen, the top of the names summary aligns with the top of the statement panel. Entering the map leaves the summary at that stable location. Expanding the summary shows the current viewport's complete loaded name list in a bounded scrolling area. Choosing a list item closes the list and shows that place's reading in the same rail below the stationary summary; selecting a map label does the same. Reopening the list dismisses the selected reading, and closing a reading leaves the compact summary. Neither mode intersects provider attribution.
+
+Constraints: The list and selected reading must be mutually exclusive in state and layout rather than merely separated by z-index; the summary x/y/width must remain invariant across collapsed, list, and selected states; long names wrap naturally and the count reflects loaded viewport data, including ten or more items; rail content scrolls within the viewport; provider marks and legal links remain visible and operable; zoom remains clear above the rail; keyboard/touch semantics and existing provider fallback remain intact; no new dependency or live MapTiler quota use in automation.
+
+Ambiguities or assumptions: “和 9 names in view 上面对齐” means aligning the top edge of the opening statement panel with the top edge of the names summary, not their centers. “列表和单个内容不重叠” is implemented as one controlled rail with list and reading modes that cannot be visible together. Selecting a name automatically collapses the list; expanding the list clears the selected reading. The number is dynamic rather than seeded or capped at nine. Ten names remain a single summary line and additional rows scroll; long individual names may wrap without truncation.
+
+Required capabilities: Existing React map selection state and semantic details control, a measurable opening statement anchor, responsive CSS with internal overflow, MapLibre control geometry, deterministic Playwright fixtures capable of ten-name and short-height scenarios, live OneMap/Satellite inspection, and the Harness cold evaluator.
+
+Implementation paths: `src/components/map/PlaceNameMap.tsx` for the shared anchor measurement and controlled mutually exclusive rail state; `src/app/globals.css` for one rail, bounded list/reading regions, wrapping, and attribution-safe geometry; `tests/unit/place-name-display.test.ts` for source/CSS contracts; `tests/e2e/art-prototype.spec.ts` for top alignment, state exclusivity, invariant geometry, dynamic count/wrapping/scrolling, and provider clearance; Harness coding/evaluation records.
+
+Verification surface: Focused component/source tests prove controlled open state, list-to-reading and reading-to-list transitions, dynamic count text, natural name wrapping, internal overflow, and absence of independent bottom-positioned reading UI. Playwright compares statement/summary top edges within one pixel, checks invariant summary geometry across all three modes, verifies list and reading never coexist, exercises at least ten loaded names in a short viewport, and proves Map/Satellite attribution and zoom clearance on desktop/mobile. Lint, type checking, all tests, production build, root recovery, live visual inspection, `git diff --check`, and independent cold Evaluator evidence pass.
+
+Decomposition decision: F024 remains one feature because alignment, mutual exclusion, dynamic-list containment, and attribution clearance are the inseparable rules of one right-rail interaction component with one shared React/CSS/browser verification surface; it introduces no separate data, provider, or infrastructure capability.
+
+## 35. F025 Normalized Requirement
+
+Goal: Preserve the quiet artwork at broad map scales while progressively revealing usable satellite detail as a visitor zooms in, and make deliberate place selection nearly unmasked so roads, buildings, paths, and physical boundaries can guide an exact choice.
+
+Scope included: Zoom-responsive veil strength for the full-map Satellite mode; a continuous interpolation from the accepted broad-scale veil to a very light high-detail veil; an intent override that makes the selecting stage nearly clear for both basemaps; restoration to the current basemap/zoom-derived browse strength after cancellation or confirmation; smooth and reduced-motion behavior; desktop/mobile, OneMap/Satellite, and live visual verification.
+
+Scope excluded: A manual veil toggle, reacting to the number of names in view, removing the community-name halo, changing provider imagery or styles, changing zoom controls or thresholds for label visibility, changing placement confirmation/privacy, compact detail maps, data/API/persistence changes, and describing imagery as live.
+
+Core flows: At Singapore-wide or neighbourhood-scale Satellite zoom, a visitor sees the existing quiet paper treatment. As the visitor zooms from approximately level 13 through level 16, the veil continuously fades and satellite colour/contrast progressively return without a threshold flash. Zooming back out restores the artwork treatment. Entering “Give a place another name” overrides either basemap to an almost-clear selection view; cancelling or using the place restores the appropriate browse strength for the current zoom and basemap.
+
+Constraints: Interpolation must be deterministic, clamped, continuous, and driven by MapLibre zoom rather than name count; Satellite starts from the accepted browse values and retains a faint high-zoom paper treatment rather than becoming visually unrelated to the artwork; OneMap browse strength remains unchanged in this feature, while selecting becomes nearly clear; state changes remain pointer-transparent, keep names/controls/provider attribution above the veil, respect reduced motion, avoid a new user control and dependency, and consume no live MapTiler quota in automation.
+
+Ambiguities or assumptions: “开始放大” is implemented as a gradual Satellite transition beginning at zoom 13 and reaching its lightest browse treatment at zoom 16. The starting browse values remain alpha 0.52, saturation 0.45, and contrast 0.88; high-detail Satellite targets alpha 0.08, saturation 0.92, and contrast 0.99. Selecting uses alpha 0.02, saturation 0.98, and contrast 1.0. These calibrated values may be adjusted during live visual QA while the monotonic and intent rules remain fixed. OneMap does not fade merely from zoom because its cartographic detail is already less visually noisy than aerial imagery.
+
+Required capabilities: Existing MapLibre zoom events and basemap/placement state, a project-owned pure veil interpolation function, CSS custom properties and reduced-motion handling, deterministic Map/Satellite test style, Playwright zoom and computed-style inspection, live MapTiler imagery access for visual QA, and the Harness cold evaluator.
+
+Implementation paths: A focused veil-strength module under `src/components/map/`; `src/components/map/PlaceNameMap.tsx` for zoom state and veil variables; `src/app/globals.css` for variable-driven background/filter transitions; unit tests for interpolation/clamping/intent; existing map source contracts and `tests/e2e/art-prototype.spec.ts` for zoom, basemap, selection, restoration, and reduced-motion behavior; Harness coding/evaluation records.
+
+Verification surface: Unit tests prove exact endpoints, monotonic midpoints, clamping, unchanged OneMap browse strength, and selecting override. Deterministic Playwright switches to Satellite, measures strong low-zoom and lighter high-zoom computed veil values, zooms back out, enters/cancels selection, and proves restoration without name-count dependence or live provider requests. Live OneMap/Satellite inspection compares broad, high-detail, and selecting states while names and provider attribution remain visible. Lint, type checking, all tests, production build, root recovery, `git diff --check`, and independent cold Evaluator evidence pass.
+
+Decomposition decision: F025 is one coherent visual interaction with one pure calculation, one map-state integration, and one shared browser/visual verification surface; there is no independent data, provider, or infrastructure capability to split out.

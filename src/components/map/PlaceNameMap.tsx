@@ -7,10 +7,12 @@ import type {
   MapLayerMouseEvent,
 } from "maplibre-gl";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { PublicPlaceNameLabel } from "@/application/place-names/public-contracts";
 import { BasemapMenu } from "@/components/map/BasemapMenu";
+import { resolveBasemapVeil } from "@/components/map/basemap-veil";
 import {
   declutterProjectedGroups,
   groupPlaceNameLabels,
@@ -50,10 +52,12 @@ export function PlaceNameMap() {
   const groupsRef = useRef<PlaceNameDisplayGroup[]>([]);
   const [groups, setGroups] = useState<PlaceNameDisplayGroup[]>([]);
   const [selected, setSelected] = useState<PlaceNameDisplayGroup | null>(null);
+  const [namesOpen, setNamesOpen] = useState(false);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const useProjectedLabels = usesProjectedNameLabels(configuredStyle);
   const satelliteAvailable = canUseMapTilerSatellite(configuredStyle, mapTilerApiKey);
   const [basemapMode, setBasemapMode] = useState<BasemapMode>("map");
+  const [mapZoom, setMapZoom] = useState(12);
   const [basemapMenuOpen, setBasemapMenuOpen] = useState(false);
   const [basemapNotice, setBasemapNotice] = useState("");
   const [projectedGroups, setProjectedGroups] = useState<
@@ -71,6 +75,11 @@ export function PlaceNameMap() {
     longitude: SINGAPORE[0],
   });
   const [exploreHref, setExploreHref] = useState("/explore?mode=area");
+
+  const showReading = useCallback((group: PlaceNameDisplayGroup) => {
+    setNamesOpen(false);
+    setSelected(group);
+  }, []);
 
   const updateProjectedGroups = useCallback(() => {
     const map = mapRef.current;
@@ -132,7 +141,7 @@ export function PlaceNameMap() {
       fadeDuration: reduceMotion ? 0 : 300,
     });
     mapRef.current = map;
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
     const installCommunityLayers = () => {
       if (map.getSource(SOURCE_ID)) return;
@@ -190,6 +199,7 @@ export function PlaceNameMap() {
       })}`);
     });
     map.on("move", updateProjectedGroups);
+    map.on("zoom", () => setMapZoom(map.getZoom()));
     map.on("move", () => {
       const center = map.getCenter();
       setSelectedPoint({ latitude: center.lat, longitude: center.lng });
@@ -211,7 +221,7 @@ export function PlaceNameMap() {
       map.on("click", layerId, (event: MapLayerMouseEvent) => {
         const key = event.features?.[0]?.properties?.key as string | undefined;
         const group = groupsRef.current.find((candidate) => candidate.key === key);
-        if (group) setSelected(group);
+        if (group) showReading(group);
       });
       map.on("mouseenter", layerId, () => {
         map.getCanvas().style.cursor = "pointer";
@@ -225,13 +235,18 @@ export function PlaceNameMap() {
       map.remove();
       mapRef.current = null;
     };
-  }, [configuredStyle, loadViewport, mapTilerApiKey, updateProjectedGroups, updateSource]);
+  }, [configuredStyle, loadViewport, mapTilerApiKey, showReading, updateProjectedGroups, updateSource]);
 
   useEffect(() => {
     if (mapRef.current?.loaded()) void loadViewport();
   }, [loadViewport, retry]);
 
   const visibleNames = useMemo(() => groups.flatMap((group) => group.names), [groups]);
+  const veil = resolveBasemapVeil({
+    mode: basemapMode,
+    zoom: mapZoom,
+    selecting: placementStage === "selecting",
+  });
 
   const changeBasemap = (mode: BasemapMode) => {
     if (mode === "satellite" && !satelliteAvailable) return;
@@ -245,6 +260,7 @@ export function PlaceNameMap() {
 
   const beginPlacement = () => {
     setStatementVisible(false);
+    setNamesOpen(false);
     setSelected(null);
     setPlacementStage("selecting");
   };
@@ -284,6 +300,17 @@ export function PlaceNameMap() {
         tabIndex={0}
       />
 
+      <div
+        className="basemap-veil"
+        aria-hidden="true"
+        data-zoom={mapZoom.toFixed(2)}
+        style={{
+          "--veil-alpha": veil.alpha,
+          "--veil-saturation": veil.saturation,
+          "--veil-contrast": veil.contrast,
+        } as CSSProperties}
+      />
+
       {useProjectedLabels && (
         <div className="projected-name-layer" aria-hidden="true">
           {projectedGroups.map((group) => (
@@ -291,7 +318,7 @@ export function PlaceNameMap() {
               key={group.key}
               type="button"
               style={{ left: group.x, top: group.y }}
-              onClick={() => setSelected(group)}
+              onClick={() => showReading(group)}
               tabIndex={-1}
             >
               <span className="projected-point" />
@@ -400,36 +427,50 @@ export function PlaceNameMap() {
         )}
       </div>}
 
-      {placementStage === "idle" && selected && (
-        <aside className="name-reading" aria-label="Selected community names">
-          <button className="reading-close" type="button" onClick={() => setSelected(null)} aria-label="Close">
-            ×
-          </button>
-          {selected.names.length > 1 && <p className="held-here">names held here</p>}
-          {selected.names.map((name) => (
-            <Link key={name.id} href={name.detailUrl} className="reading-name">
-              {name.name}
-            </Link>
-          ))}
-        </aside>
-      )}
+      {placementStage === "idle" && (
+        <div className="names-rail">
+          <details
+            className="names-in-view"
+            open={namesOpen}
+            onToggle={(event) => {
+              const open = event.currentTarget.open;
+              setNamesOpen(open);
+              if (open) setSelected(null);
+            }}
+          >
+            <summary>{visibleNames.length} names in view</summary>
+            <div>
+              {visibleNames.map((name) => (
+                <button
+                  key={name.id}
+                  type="button"
+                  onClick={() => {
+                    const group = groups.find((candidate) =>
+                      candidate.names.some(({ id }) => id === name.id));
+                    if (group) showReading(group);
+                  }}
+                >
+                  {name.name}
+                </button>
+              ))}
+            </div>
+          </details>
 
-      {placementStage === "idle" && <details className="names-in-view">
-        <summary>{visibleNames.length} names in view</summary>
-        <div>
-          {visibleNames.map((name) => (
-            <button
-              key={name.id}
-              type="button"
-              onClick={() =>
-                setSelected(groups.find((group) => group.names.some(({ id }) => id === name.id)) ?? null)
-              }
-            >
-              {name.name}
-            </button>
-          ))}
+          {!namesOpen && selected && (
+            <aside className="name-reading" aria-label="Selected community names">
+              <button className="reading-close" type="button" onClick={() => setSelected(null)} aria-label="Close">
+                ×
+              </button>
+              {selected.names.length > 1 && <p className="held-here">names held here</p>}
+              {selected.names.map((name) => (
+                <Link key={name.id} href={name.detailUrl} className="reading-name">
+                  {name.name}
+                </Link>
+              ))}
+            </aside>
+          )}
         </div>
-      </details>}
+      )}
     </main>
   );
 }

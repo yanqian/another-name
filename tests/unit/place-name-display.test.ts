@@ -173,6 +173,8 @@ describe("PlaceNameMap component contract", () => {
     expect(source).toContain('type: "symbol"');
     expect(source).toContain('type: "circle"');
     expect(source).toContain("attributionControl: { compact: false }");
+    expect(source).toContain('NavigationControl({ showCompass: false }), "top-right"');
+    expect(source).not.toContain('NavigationControl({ showCompass: false }), "bottom-right"');
     expect(source).toContain('resolveBasemapStyle("map", configuredStyle, mapTilerApiKey)');
     expect(source).not.toContain("new maplibregl.Marker");
   });
@@ -211,5 +213,52 @@ describe("PlaceNameMap component contract", () => {
     expect(source).not.toMatch(/google.*tiles|mt[0-3]\.google/i);
     expect(styles).toContain(".basemap-menu button[aria-checked=\"true\"]");
     expect(styles).toContain(".maptiler-logo");
+  });
+
+  it("places a state-aware geographic veil between the basemap and community names", () => {
+    const canvasIndex = source.indexOf('className="map-canvas"');
+    const veilIndex = source.indexOf('className="basemap-veil"');
+    const namesIndex = source.indexOf('className="projected-name-layer"');
+
+    expect(canvasIndex).toBeGreaterThan(-1);
+    expect(veilIndex).toBeGreaterThan(canvasIndex);
+    expect(namesIndex).toBeGreaterThan(veilIndex);
+    expect(source).toContain('data-placement-step={placementStage}');
+    expect(source).toContain("resolveBasemapVeil");
+    expect(source).toContain('map.on("zoom", () => setMapZoom(map.getZoom()))');
+    expect(source).toContain('"--veil-alpha": veil.alpha');
+    expect(styles).toContain(".basemap-veil");
+    expect(styles).toContain("pointer-events: none");
+    expect(styles).toContain("var(--veil-alpha, 0.52)");
+    expect(styles).toContain("var(--veil-saturation, 0.45)");
+    expect(styles).toContain("var(--veil-contrast, 0.88)");
+    expect(styles).not.toContain('.map-artwork[data-placement-step="selecting"] .basemap-veil');
+    expect(styles).toContain(".map-canvas .maplibregl-ctrl-bottom-right");
+    expect(styles).toContain("0 0 4px rgba(246, 242, 231, 0.72)");
+  });
+
+  it("uses one top-aligned rail for mutually exclusive list and reading modes", () => {
+    expect(source).toContain("const [namesOpen, setNamesOpen] = useState(false)");
+    expect(source).toContain('className="names-rail"');
+    expect(source).toContain("open={namesOpen}");
+    expect(source).toContain("if (open) setSelected(null)");
+    expect(source).toContain("setNamesOpen(false)");
+    expect(source).toContain("!namesOpen && selected");
+    expect(styles).not.toMatch(/\.names-in-view\s*\{[^}]*bottom:/);
+    expect(styles).toContain("--reading-top: clamp(9.5rem, 28vh, 14rem)");
+    expect(styles).toMatch(/\.artwork-statement\s*\{[\s\S]*?top: var\(--reading-top\)/);
+    expect(styles).toMatch(/\.names-rail\s*\{[\s\S]*?top: var\(--reading-top\)/);
+    expect(styles).toContain("width: min(22rem, calc(100% - 2.5rem))");
+    expect(styles).toContain("bottom: var(--reading-bottom)");
+    expect(styles).toContain("white-space: nowrap");
+    expect(styles).toContain("overflow-wrap: anywhere");
+    expect(styles).toContain("overflow: auto");
+  });
+
+  it("places zoom beneath the responsive upper-right navigation", () => {
+    expect(styles).toContain(".map-canvas .maplibregl-ctrl-top-right");
+    expect(styles).toContain("top: 5rem");
+    expect(styles).toContain("top: 9rem");
+    expect(styles).toContain(".map-canvas .maplibregl-ctrl-top-right .maplibregl-ctrl");
   });
 });
