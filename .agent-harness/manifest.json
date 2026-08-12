@@ -26,7 +26,7 @@
     },
     ".agent-harness/AGENTS.md": {
       "category": "harness-owned static",
-      "sha256": "dc529bc9c06659dde69078ca0a0405c99fcbe99bade23fce051ae06063dfe5dd"
+      "sha256": "8c239cf7231e6eb6b7db985b191dd5b99627f7af1e72a185e4c6c60ef41fe162"
     },
     ".agent-harness/CHANGELOG.md": {
       "category": "harness-owned static",
@@ -42,7 +42,7 @@
     },
     ".agent-harness/Makefile": {
       "category": "harness-owned static",
-      "sha256": "74a297a9e86cc90d1545897bd8f2281adc095966cfad02741a186ee938c31720"
+      "sha256": "63b1fad957d6cf068a9e442d6e83cccf2e60d0d74dc78931a33b0a51eeaaa914"
     },
     ".agent-harness/QUALITY.md": {
       "category": "harness-owned static",
@@ -50,7 +50,7 @@
     },
     ".agent-harness/README.md": {
       "category": "harness-owned static",
-      "sha256": "ebb911a7c7749878b9b208bab242b8df928af84ac13af99bb9f7251b6c4b82f0"
+      "sha256": "82fdc91a364b06fab75423c9b22323c4970f901a7986095c763d215376ab5acd"
     },
     ".agent-harness/SECURITY.md": {
       "category": "harness-owned static",
@@ -58,11 +58,11 @@
     },
     ".agent-harness/SPEC.md": {
       "category": "project-owned state",
-      "sha256": "2b99491822ae4f1d7027fa0287bb27b2d75a6cf7be21244fffd43f961591cca6"
+      "sha256": "05a8d68885a5fa742c8cdea9d6ea8dabfebd52940e5d6205b96e11361f7184ba"
     },
     ".agent-harness/agent-provider.example.json": {
       "category": "harness-owned static",
-      "sha256": "2bd06ff8a51f43397bc43bafff46de67fcd1bda9a0c25fe118bfc5ca973e5785"
+      "sha256": "3c66595b5527366d106852598369f1920a785aa27d731a85c4693a4b945ed104"
     },
     ".agent-harness/docs/README.md": {
       "category": "harness-owned static",
@@ -70,11 +70,11 @@
     },
     ".agent-harness/docs/agent-provider-configuration.md": {
       "category": "harness-owned static",
-      "sha256": "3d6e157f6c385a2bcc776b81df6f6260e6291023f52e5081c69086fdf72cd567"
+      "sha256": "6e7daab9b37bc3918fd3d0ce9bb248d1fedb20fd301e5865c86bec1a31298a81"
     },
     ".agent-harness/docs/agent-workflow.md": {
       "category": "harness-owned static",
-      "sha256": "60d022902b140cd3df0afcf1e9427342d94ed34c2fc932bf5f1dedbc60a19fb5"
+      "sha256": "5542773b012deff214e52986ac3a6c27387edef7b3d92b3decf1885c8a9ec12b"
     },
     ".agent-harness/docs/architecture.md": {
       "category": "harness-owned static",
@@ -162,7 +162,7 @@
     },
     ".agent-harness/feature_list.json": {
       "category": "project-owned state",
-      "sha256": "acaa808168729c19c7edf6e8a0f607c57785698988ad9a2e40c67791a1fd9acc"
+      "sha256": "5d63a228c9ae46abe9a1fc9a525896438be2e39a7e4e85abebba14dd60d37ad6"
     },
     ".agent-harness/init.sh": {
       "category": "harness-owned static",
@@ -170,23 +170,23 @@
     },
     ".agent-harness/orchestrator.py": {
       "category": "harness-owned static",
-      "sha256": "a134d224096f88d4114ac8e1a5dde9093a91173ca5b3688ba4a4c6a5d7739f77"
+      "sha256": "a6cff58d06462e97c572e272a71d6e13fe0c133f6242d1f65035fe8bf89e71a5"
     },
     ".agent-harness/progress.md": {
       "category": "project-owned state",
-      "sha256": "d9fe3c48447fd7a4d411efd6ac0cae0e2e6aaf7304e23d71d373afd9b00b80e4"
+      "sha256": "4ae37946224e717d18a32b4d06fd9d83cb6cfa8105f7f4ecfc530f5e52848f1c"
     },
     ".agent-harness/prompts/continue.md": {
       "category": "harness-owned static",
-      "sha256": "bb3cb66381fc2481a210ee9c04d93a43d12e49613e8b6b8d2057c29e2fc43c36"
+      "sha256": "229d5d5e65d3fd4f17809b5fc1fd8f2f3d4bf3d930692660239f7ff743eaff55"
     },
     ".agent-harness/prompts/evaluate.md": {
       "category": "harness-owned static",
-      "sha256": "c9f1cbea5ff0e00bd4dd355816cc5acbc8cdfbd7b78c221263f2c9415d4ff01f"
+      "sha256": "b3ab413ee74e3cf087d278952cbb884ba90b21a82e233f4b81dbaee122d6e40d"
     },
     ".agent-harness/prompts/plan.md": {
       "category": "harness-owned static",
-      "sha256": "d1968e357410050e24971336577c3920a1e38eff55959e98fd4eaaf6e7050fd4"
+      "sha256": "67f7cbe57f222daac42bed16bf5abf25c235a7e07377435b549cbd43035252b7"
     },
     ".agent-harness/prompts/work-fast.md": {
       "category": "harness-owned static",
@@ -206,7 +206,7 @@
     },
     ".agent-harness/schemas/feature_list.schema.json": {
       "category": "harness-owned static",
-      "sha256": "cc65b967b34815742aad4649182be1e54e91669be819228f0ff5ae41146b086e"
+      "sha256": "dcb780908c02fd3ee1a960c2ffcd9bf3b7cc33d36d311741ada6b07626a00d41"
     },
     ".agent-harness/scripts/check-evaluator-evidence.sh": {
       "category": "harness-owned static",
@@ -220,9 +220,13 @@
       "category": "harness-owned static",
       "sha256": "1a511c3e9189dd84e856acd9f7103c0b8c7cc5894e9ac5c1166b39f4adc2fb8e"
     },
+    ".agent-harness/scripts/human-eval.py": {
+      "category": "harness-owned static",
+      "sha256": "2154614e74565077586da7d51e8439044e8e3509de05be61f2ff7eaa043cb760"
+    },
     ".agent-harness/scripts/init.sh": {
       "category": "harness-owned static",
-      "sha256": "68640e2e48fd426461b4d5f73630a17e19e791f6e713fef2d0d907e0291533ed"
+      "sha256": "263eac1cac3ebba975d6c457429cf7ba173876e90a5ed627443369ac594e7ad5"
     },
     ".agent-harness/scripts/run-agent-provider.py": {
       "category": "harness-owned static",
@@ -254,7 +258,7 @@
     },
     ".agent-harness/skills/ai-agent-harness/SKILL.md": {
       "category": "harness-owned static",
-      "sha256": "c290adfbdece8bbbc671212a875d9ec7e40953ee909ddbc8c5bfef30f59bda66"
+      "sha256": "997d548ecfb61f34a953bdcd20d7f907d668cf5155b6bb3148e244cad2ca1909"
     },
     ".agent-harness/skills/ai-agent-harness/agents/openai.yaml": {
       "category": "harness-owned static",
@@ -262,7 +266,7 @@
     },
     ".agent-harness/skills/ai-agent-harness/references/workflows.md": {
       "category": "harness-owned static",
-      "sha256": "e8c4f587e62208303c37751c92ec73965b59f33a2775551fed130271fa01756d"
+      "sha256": "fdefcbb47e82857278c3c7e9dbe47732c72834be62769c2aa46bfc7c39763793"
     },
     ".agent-harness/skills/ai-agent-harness/scripts/init_harness.py": {
       "category": "harness-owned static",
@@ -270,7 +274,7 @@
     },
     ".agent-harness/test/contract/test_repository_contract.py": {
       "category": "harness-owned static",
-      "sha256": "fa6bb7ec3ceeada4fe94a814df43241afbcf9e65294a305327bf7ea286921aeb"
+      "sha256": "1d39f70006d44f7fa4cbb1d654f15d318ed2f9928332c7fe117b7d5b15a63190"
     },
     ".agent-harness/test/harness/test_skill_initializer.py": {
       "category": "harness-owned static",
@@ -278,7 +282,7 @@
     },
     ".agent-harness/test/smoke/test_smoke.py": {
       "category": "harness-owned static",
-      "sha256": "f99b1191d5dbc333a5516c6eee72cee18d1bacc942994ef5c559459f6d63bc50"
+      "sha256": "9f93514a4c10aa6679ad395134f1f882f3bad8dcb3e55e9bc9b111a83235e44e"
     },
     ".agent-harness/test/unit/test_scripts.py": {
       "category": "harness-owned static",
@@ -294,12 +298,12 @@
     },
     "init.sh": {
       "category": "merge-sensitive",
-      "sha256": "ef0eef031725e8777b86786a45a31ef3980cf6be800b89128231bbca2dfb807c"
+      "sha256": "27ca6de6c1eb9bd6a4ac259162e34e7b9cdec596bf2d803413db4401070e490f"
     }
   },
-  "installed_at": "2026-08-02T06:19:41Z",
+  "installed_at": "2026-08-12T06:37:39Z",
   "layout": "hidden",
-  "mode": "new",
+  "mode": "upgrade",
   "schema_version": 1,
   "template_version": "0.3.8"
 }

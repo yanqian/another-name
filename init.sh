@@ -7,6 +7,11 @@ cd "$ROOT_DIR"
 echo "== Harness verification =="
 "$ROOT_DIR/.agent-harness/scripts/init.sh" "$@"
 
+if [[ "${HARNESS_SKIP_TEST_LAYERS:-}" == "1" ]]; then
+  echo "skip project recovery layers: HARNESS_SKIP_TEST_LAYERS=1"
+  exit 0
+fi
+
 echo "== Runtime prerequisites =="
 command -v node >/dev/null 2>&1 || { echo "Node.js is required (>=20.9)." >&2; exit 1; }
 command -v npm >/dev/null 2>&1 || { echo "npm is required." >&2; exit 1; }
