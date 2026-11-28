@@ -23,7 +23,8 @@ const repository = (overrides: Partial<PlaceNameRepository> = {}) =>
   ({
     create: vi.fn().mockResolvedValue(place),
     findPublishedById: vi.fn().mockResolvedValue(place),
-    findPublishedInViewport: vi.fn().mockResolvedValue([place]),
+    findAllPublishedInViewport: vi.fn().mockResolvedValue([place]),
+    findNewestPublishedInViewport: vi.fn().mockResolvedValue([place]),
     findRandomPublished: vi.fn().mockResolvedValue(place),
     findPublishedCandidatesNear: vi.fn().mockResolvedValue([]),
     ...overrides,
@@ -63,7 +64,7 @@ describe("PlaceNameApplication", () => {
   it("returns empty viewport and Random shapes", async () => {
     const application = new PlaceNameApplication(
       repository({
-        findPublishedInViewport: vi.fn().mockResolvedValue([]),
+        findAllPublishedInViewport: vi.fn().mockResolvedValue([]),
         findRandomPublished: vi.fn().mockResolvedValue(null),
       }),
     );
@@ -75,7 +76,7 @@ describe("PlaceNameApplication", () => {
         minLongitude: "103",
         maxLongitude: "104",
       }),
-    ).resolves.toEqual({ items: [] });
+    ).resolves.toEqual({ items: [], total: 0, returned: 0, partial: false });
     await expect(application.random()).resolves.toEqual({ item: null });
   });
 
@@ -102,15 +103,15 @@ describe("PlaceNameApplication", () => {
   });
 
   it("returns bounded full public details for text exploration", async () => {
-    const findPublishedInViewport = vi.fn().mockResolvedValue([
+    const findNewestPublishedInViewport = vi.fn().mockResolvedValue([
       { ...place, story: "यह कहानी सार्वजनिक है。" },
     ]);
-    const application = new PlaceNameApplication(repository({ findPublishedInViewport }));
+    const application = new PlaceNameApplication(repository({ findNewestPublishedInViewport }));
     const result = await application.explore({
       minLatitude: "-90", maxLatitude: "90", minLongitude: "-180", maxLongitude: "180", limit: "500",
     });
 
-    expect(findPublishedInViewport).toHaveBeenCalledWith(expect.any(Object), { limit: 40 });
+    expect(findNewestPublishedInViewport).toHaveBeenCalledWith(expect.any(Object), { limit: 40 });
     expect(result.items[0].story).toBe("यह कहानी सार्वजनिक है。");
     expect(result.items[0]).not.toHaveProperty("updatedAt");
   });

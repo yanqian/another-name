@@ -39,6 +39,8 @@ npm run build
 npm run db:generate
 npm run db:migrate
 npm run db:seed:demo
+npm run db:seed:load-demo
+npm run db:clear:load-demo
 npm run db:status
 ```
 
@@ -88,6 +90,24 @@ DATABASE_URL=postgresql://another_name:another_name@127.0.0.1:55432/another_name
 Keep `TEST_DATABASE_URL` pointed at `another_name_test`. Then run `./init.sh` and enter real names through the existing map placement flow. Real mode applies migrations but never runs the fictional seed against `DATABASE_URL`; all database-mutating tests run against `TEST_DATABASE_URL` instead. Changing profiles never deletes, moves, or cleans existing rows, so do not repurpose a database that already contains demo records. `npm run db:seed:demo` is intentionally explicit and should only be pointed at a disposable demo or test database.
 
 `NEXT_PUBLIC_MAP_STYLE_URL` configures the MapLibre style. The checked-in `onemap-grey` default uses Singapore Land Authority's public OneMap Grey XYZ tiles as the subdued official-geography layer. The project-owned style preserves the required OneMap logo, contributors, and Singapore Land Authority attribution while MapLibre installs community points and names above the raster base. OneMap basemap tiles do not require an API token. Set a complete style URL to override the provider, or set the value to `test` for the network-free deterministic background used by automated browser checks.
+
+### Optional 500-name visual-load batch
+
+While `APP_DATA_PROFILE=demo`, load an additional reversible synthetic batch for dense visual inspection:
+
+```bash
+npm run db:seed:load-demo
+```
+
+The command restores exactly 500 stable reserved records: 200 deliberately absurd names, 200 plausible fictional personal names, and 100 deterministic seeded-random names. Together with the canonical eight demo seeds, the application database then contains 508 demo records unless it already has unrelated rows. The fixture includes 320 records around dense/co-located public-area clusters at Marina Bay, the Botanic Gardens, East Coast Park, Jurong Lake Gardens, and Punggol Waterway Park, plus 180 records spread across other non-sensitive public areas. It mixes Unicode, short/long text, optional stories and dates, and Exact/Approximate public display coordinates.
+
+Load output reports category counts, the reserved ID range, and UTC `createdAt` / `publishedAt` windows. Re-running the command atomically restores the same IDs, content, and coordinates without duplicates. Remove only this batch with:
+
+```bash
+npm run db:clear:load-demo
+```
+
+Cleanup targets the 500 reserved IDs, not an open-ended timestamp range, so the original eight demo records and unrelated rows remain. Both commands fail closed unless the active profile is exactly `demo`. Normal `npm run db:seed:demo` and root `./init.sh` intentionally remain lightweight and never load this batch automatically.
 
 `NEXT_PUBLIC_MAPTILER_KEY` optionally enables the compact **Map / Satellite** dropdown on the default OneMap experience. Obtain a browser API key from MapTiler, keep it only in the ignored `.env`, and apply the narrowest website/origin restrictions supported by the provider dashboard. Because this is a `NEXT_PUBLIC_` browser key, visitors can inspect it; it must never be treated as a server secret or granted unrelated privileges. Satellite is user-selected, visually subdued, and falls back to OneMap on provider-source failure. Missing keys simply leave the OneMap-only experience intact. Automated tests use the explicit `test` selector and `test` key sentinel, so they never consume MapTiler tile quota.
 

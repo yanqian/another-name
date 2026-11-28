@@ -56,11 +56,13 @@ describe("PrismaPlaceNameRepository", () => {
       maxLongitude: 103.801,
     };
 
-    const viewport = await repository.findPublishedInViewport(bounds);
+    const viewport = await repository.findAllPublishedInViewport(bounds);
+    const newest = await repository.findNewestPublishedInViewport(bounds);
     const candidates = await repository.findPublishedCandidatesNear(bounds);
     const random = await repository.findRandomPublished(() => 0);
 
     expect(viewport.filter((place) => TEST_NAMES.includes(place.name))).toHaveLength(2);
+    expect(newest.filter((place) => TEST_NAMES.includes(place.name))).toHaveLength(2);
     expect(candidates.map((place) => place.id)).toContain(duplicate.id);
     expect(random).not.toBeNull();
   });

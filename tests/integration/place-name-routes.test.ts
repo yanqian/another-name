@@ -3,11 +3,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GET as getDetail } from "@/app/api/place-names/[id]/route";
 import { GET as getNearby } from "@/app/api/place-names/[id]/nearby/route";
 import { GET as getRandom } from "@/app/api/place-names/random/route";
+import { GET as getExplore } from "@/app/api/place-names/explore/route";
 import { GET as getViewport, POST as postPlaceName } from "@/app/api/place-names/route";
 import { createPrismaClient } from "@/infrastructure/database/prisma";
+import { PrismaPlaceNameRepository } from "@/infrastructure/place-names/prisma-place-name-repository";
 
 const TEST_PREFIX = "F004 interface";
 const UNICODE_STORY = "यह स्मृति सार्वजनिक है。";
+const FAIRNESS_PREFIX = "F027 fairness";
 const client = createPrismaClient();
 
 const postJson = (body: unknown) =>
@@ -23,13 +26,19 @@ describe("place-name Route Handlers", () => {
   beforeAll(async () => {
     await client.$connect();
     await client.placeName.deleteMany({
-      where: { name: { startsWith: TEST_PREFIX } },
+      where: { OR: [
+        { name: { startsWith: TEST_PREFIX } },
+        { name: { startsWith: FAIRNESS_PREFIX } },
+      ] },
     });
   });
 
   afterAll(async () => {
     await client.placeName.deleteMany({
-      where: { name: { startsWith: TEST_PREFIX } },
+      where: { OR: [
+        { name: { startsWith: TEST_PREFIX } },
+        { name: { startsWith: FAIRNESS_PREFIX } },
+      ] },
     });
     await client.$disconnect();
   });
@@ -103,6 +112,11 @@ describe("place-name Route Handlers", () => {
     });
 
     expect(viewport.status).toBe(200);
+    expect(viewportBody).toMatchObject({
+      total: expect.any(Number),
+      returned: viewportBody.items.length,
+      partial: expect.any(Boolean),
+    });
     expect(Object.keys(label).sort()).toEqual(
       [
         "detailUrl",
@@ -134,5 +148,64 @@ describe("place-name Route Handlers", () => {
 
     expect(viewport.status).toBe(400);
     expect(detail.status).toBe(400);
+  });
+
+  it("returns fair partial metadata from all 510 candidates while Explore stays newest-first", async () => {
+    const records = Array.from({ length: 510 }, (_, index) => ({
+      id: `f0270000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
+      name: `${FAIRNESS_PREFIX} ${index}`,
+      story: index < 300 ? "Newest records are spatially clustered." : null,
+      displayLatitude: 30.001 + Math.floor(index / 30) * 0.055,
+      displayLongitude: 40.001 + (index % 30) * 0.033,
+      locationPrecision: "Exact" as const,
+      createdAt: new Date((510 - index) * 60_000),
+      publishedAt: new Date((510 - index) * 60_000),
+    }));
+    await client.placeName.createMany({ data: records });
+
+    const repository = new PrismaPlaceNameRepository(client);
+    const repositoryBounds = {
+      minLatitude: 30,
+      maxLatitude: 31,
+      minLongitude: 40,
+      maxLongitude: 41,
+    };
+    expect(await repository.findAllPublishedInViewport(repositoryBounds)).toHaveLength(510);
+    expect((await repository.findNewestPublishedInViewport(repositoryBounds, { limit: 40 }))
+      .map(({ id }) => id)).toEqual(records.slice(0, 40).map(({ id }) => id));
+
+    const url =
+      "http://localhost/api/place-names?minLatitude=30&maxLatitude=31&minLongitude=40&maxLongitude=41";
+    const first = await getViewport(new Request(url));
+    const firstBody = await first.json();
+    const selectedIds = firstBody.items.map((item: { id: string }) => item.id);
+
+    expect(first.status).toBe(200);
+    expect(firstBody).toMatchObject({ total: 510, returned: 200, partial: true });
+    expect(new Set(selectedIds).size).toBe(200);
+    expect(firstBody.items.some((item: { displayLatitude: number }) =>
+      item.displayLatitude > 30.75)).toBe(true);
+
+    const durations: number[] = [];
+    for (let requestIndex = 0; requestIndex < 10; requestIndex += 1) {
+      const started = performance.now();
+      const response = await getViewport(new Request(url));
+      durations.push(performance.now() - started);
+      expect((await response.json()).items.map((item: { id: string }) => item.id)).toEqual(
+        selectedIds,
+      );
+    }
+    expect(Math.max(...durations)).toBeLessThan(1_000);
+    console.log(JSON.stringify({
+      f027WarmViewportRequests: durations.length,
+      maxMs: Math.max(...durations),
+    }));
+
+    const newest = await getExplore(new Request(`${url}&limit=500`));
+    const newestBody = await newest.json();
+    expect(newestBody.items).toHaveLength(40);
+    expect(newestBody.items.map((item: { id: string }) => item.id)).toEqual(
+      records.slice(0, 40).map(({ id }) => id),
+    );
   });
 });

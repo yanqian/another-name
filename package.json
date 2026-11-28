@@ -20,7 +20,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:status": "prisma migrate status",
-    "db:seed:demo": "prisma db seed"
+    "db:seed:demo": "prisma db seed",
+    "db:seed:load-demo": "node --import tsx prisma/synthetic-demo.ts load",
+    "db:clear:load-demo": "node --import tsx prisma/synthetic-demo.ts clear"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",

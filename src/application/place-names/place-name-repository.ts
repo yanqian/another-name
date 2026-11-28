@@ -11,7 +11,8 @@ export type PublishedReadOptions = {
 export interface PlaceNameRepository {
   create(input: CreatePlaceNameInput): Promise<PlaceName>;
   findPublishedById(id: string): Promise<PlaceName | null>;
-  findPublishedInViewport(
+  findAllPublishedInViewport(bounds: ViewportBounds): Promise<PlaceName[]>;
+  findNewestPublishedInViewport(
     bounds: ViewportBounds,
     options?: PublishedReadOptions,
   ): Promise<PlaceName[]>;

@@ -9,6 +9,10 @@ import {
 } from "@/application/place-names/application-error";
 import type { PlaceNameRepository } from "@/application/place-names/place-name-repository";
 import {
+  DEFAULT_VIEWPORT_NAME_BUDGET,
+  selectViewportPlaceNames,
+} from "@/application/place-names/select-viewport-place-names";
+import {
   toPublicDetail,
   toPublicLabel,
   type PublicNearbyPlaceName,
@@ -67,12 +71,22 @@ export class PlaceNameApplication {
     }
 
     const { limit, ...bounds } = parsed.data;
-    const items = await this.callRepository(
-      () => this.repository.findPublishedInViewport(bounds, { limit }),
+    const candidates = await this.callRepository(
+      () => this.repository.findAllPublishedInViewport(bounds),
       "We could not load names for this area.",
     );
+    const selection = selectViewportPlaceNames(
+      candidates,
+      bounds,
+      limit ?? DEFAULT_VIEWPORT_NAME_BUDGET,
+    );
 
-    return { items: items.map(toPublicLabel) };
+    return {
+      items: selection.items.map(toPublicLabel),
+      total: selection.total,
+      returned: selection.returned,
+      partial: selection.partial,
+    };
   }
 
   async explore(input: unknown) {
@@ -83,7 +97,7 @@ export class PlaceNameApplication {
 
     const { limit, ...bounds } = parsed.data;
     const items = await this.callRepository(
-      () => this.repository.findPublishedInViewport(bounds, { limit: Math.min(limit ?? 40, 40) }),
+      () => this.repository.findNewestPublishedInViewport(bounds, { limit: Math.min(limit ?? 40, 40) }),
       "We could not load names to explore.",
     );
 

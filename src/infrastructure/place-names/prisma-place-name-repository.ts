@@ -57,7 +57,17 @@ export class PrismaPlaceNameRepository implements PlaceNameRepository {
     return record ? toDomain(record) : null;
   }
 
-  async findPublishedInViewport(
+  async findAllPublishedInViewport(
+    bounds: ViewportBounds,
+  ): Promise<PlaceName[]> {
+    const records = await this.client.placeName.findMany({
+      where: coordinateWhere(bounds),
+    });
+
+    return records.map(toDomain);
+  }
+
+  async findNewestPublishedInViewport(
     bounds: ViewportBounds,
     options?: PublishedReadOptions,
   ): Promise<PlaceName[]> {

@@ -14,10 +14,13 @@ import type { PublicPlaceNameLabel } from "@/application/place-names/public-cont
 import { BasemapMenu } from "@/components/map/BasemapMenu";
 import { resolveBasemapVeil } from "@/components/map/basemap-veil";
 import {
+  batchPlaceNameLabels,
   declutterProjectedGroups,
   groupPlaceNameLabels,
+  resolveViewportBatchIndex,
   toPlaceNameGeoJson,
   type PlaceNameDisplayGroup,
+  viewportDatasetSignature,
 } from "@/components/map/place-name-display";
 import {
   canUseMapTilerSatellite,
@@ -42,6 +45,7 @@ const SINGAPORE: [number, number] = [103.851959, 1.29027];
 
 type LoadState = "loading" | "ready" | "empty" | "error";
 type PlacementStage = "idle" | "selecting" | "writing";
+type ViewportCounts = { total: number; returned: number; partial: boolean };
 
 export function PlaceNameMap() {
   const configuredStyle = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
@@ -50,7 +54,18 @@ export function PlaceNameMap() {
   const mapRef = useRef<MapLibreMap | null>(null);
   const basemapModeRef = useRef<BasemapMode>("map");
   const groupsRef = useRef<PlaceNameDisplayGroup[]>([]);
+  const batchesRef = useRef<PlaceNameDisplayGroup[][]>([]);
+  const datasetSignatureRef = useRef("");
+  const activeBatchIndexRef = useRef(0);
+  const batchListRef = useRef<HTMLDivElement>(null);
   const [groups, setGroups] = useState<PlaceNameDisplayGroup[]>([]);
+  const [activeBatchIndex, setActiveBatchIndex] = useState(0);
+  const [batchCount, setBatchCount] = useState(0);
+  const [viewportCounts, setViewportCounts] = useState<ViewportCounts>({
+    total: 0,
+    returned: 0,
+    partial: false,
+  });
   const [selected, setSelected] = useState<PlaceNameDisplayGroup | null>(null);
   const [namesOpen, setNamesOpen] = useState(false);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -105,6 +120,15 @@ export function PlaceNameMap() {
     updateProjectedGroups();
   }, [updateProjectedGroups]);
 
+  const showBatch = useCallback((index: number, scrollToTop = false) => {
+    const batches = batchesRef.current;
+    const nextIndex = Math.min(Math.max(index, 0), Math.max(0, batches.length - 1));
+    activeBatchIndexRef.current = nextIndex;
+    setActiveBatchIndex(nextIndex);
+    updateSource(batches[nextIndex] ?? []);
+    if (scrollToTop) batchListRef.current?.scrollTo({ top: 0 });
+  }, [updateSource]);
+
   const loadViewport = useCallback(async () => {
     const map = mapRef.current;
     if (!map) return;
@@ -120,14 +144,35 @@ export function PlaceNameMap() {
       });
       const response = await fetch(`/api/place-names?${query}`);
       if (!response.ok) throw new Error("Viewport request failed");
-      const payload = (await response.json()) as { items: PublicPlaceNameLabel[] };
-      const nextGroups = groupPlaceNameLabels(payload.items);
-      updateSource(nextGroups);
-      setLoadState(nextGroups.length ? "ready" : "empty");
+      const payload = (await response.json()) as {
+        items: PublicPlaceNameLabel[];
+        total: number;
+        returned: number;
+        partial: boolean;
+      };
+      const signature = viewportDatasetSignature(payload.items);
+      const nextBatches = batchPlaceNameLabels(payload.items);
+      const nextIndex = resolveViewportBatchIndex({
+        previousSignature: datasetSignatureRef.current,
+        nextSignature: signature,
+        currentIndex: activeBatchIndexRef.current,
+        batchCount: nextBatches.length,
+      });
+      const changedDataset = signature !== datasetSignatureRef.current;
+      datasetSignatureRef.current = signature;
+      batchesRef.current = nextBatches;
+      setBatchCount(nextBatches.length);
+      showBatch(nextIndex, changedDataset);
+      setViewportCounts({
+        total: payload.total,
+        returned: payload.returned,
+        partial: payload.partial,
+      });
+      setLoadState(payload.items.length ? "ready" : "empty");
     } catch {
       setLoadState("error");
     }
-  }, [updateSource]);
+  }, [showBatch]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -242,6 +287,7 @@ export function PlaceNameMap() {
   }, [loadViewport, retry]);
 
   const visibleNames = useMemo(() => groups.flatMap((group) => group.names), [groups]);
+  const batchNumber = batchCount === 0 ? 0 : activeBatchIndex + 1;
   const veil = resolveBasemapVeil({
     mode: basemapMode,
     zoom: mapZoom,
@@ -394,13 +440,9 @@ export function PlaceNameMap() {
               locationPrecision: item.locationPrecision,
               detailUrl: item.detailUrl,
             };
-            const nextGroups = groupPlaceNameLabels([
-              ...groupsRef.current.flatMap((group) => group.names),
-              label,
-            ]);
-            updateSource(nextGroups);
-            setSelected(nextGroups.find((group) => group.names.some(({ id }) => id === item.id)) ?? null);
+            setSelected(groupPlaceNameLabels([label])[0] ?? null);
             setPlacementStage("idle");
+            void loadViewport();
           }}
         />
       )}
@@ -438,21 +480,47 @@ export function PlaceNameMap() {
               if (open) setSelected(null);
             }}
           >
-            <summary>{visibleNames.length} names in view</summary>
-            <div>
-              {visibleNames.map((name) => (
+            <summary>
+              {viewportCounts.partial
+                ? `${viewportCounts.returned} of ${viewportCounts.total} names in view`
+                : `${viewportCounts.returned} names in view`}
+            </summary>
+            <div className="names-batch-panel">
+              <p className="names-batch-status" aria-live="polite">
+                Batch {batchNumber} of {batchCount} · {visibleNames.length} of {viewportCounts.returned} shown
+              </p>
+              <div className="names-batch-list" ref={batchListRef} tabIndex={0}>
+                {visibleNames.map((name) => (
+                  <button
+                    key={name.id}
+                    data-name-id={name.id}
+                    type="button"
+                    onClick={() => {
+                      const group = groups.find((candidate) =>
+                        candidate.names.some(({ id }) => id === name.id));
+                      if (group) showReading(group);
+                    }}
+                  >
+                    {name.name}
+                  </button>
+                ))}
+              </div>
+              <div className="names-batch-navigation" aria-label="Browse name batches">
                 <button
-                  key={name.id}
                   type="button"
-                  onClick={() => {
-                    const group = groups.find((candidate) =>
-                      candidate.names.some(({ id }) => id === name.id));
-                    if (group) showReading(group);
-                  }}
+                  disabled={activeBatchIndex === 0}
+                  onClick={() => showBatch(activeBatchIndex - 1, true)}
                 >
-                  {name.name}
+                  Previous batch
                 </button>
-              ))}
+                <button
+                  type="button"
+                  disabled={activeBatchIndex >= batchCount - 1}
+                  onClick={() => showBatch(activeBatchIndex + 1, true)}
+                >
+                  Next batch
+                </button>
+              </div>
             </div>
           </details>
 

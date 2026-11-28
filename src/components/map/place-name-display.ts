@@ -27,6 +27,26 @@ const stableNumber = (value: string) => {
 const coordinateKey = (place: PublicPlaceNameLabel) =>
   `${place.displayLatitude.toFixed(7)},${place.displayLongitude.toFixed(7)}`;
 
+const toDisplayGroup = (
+  key: string,
+  names: PublicPlaceNameLabel[],
+): PlaceNameDisplayGroup => {
+  const orderedNames = names.toSorted((first, second) =>
+    first.id.localeCompare(second.id),
+  );
+  const longestName = Math.max(...orderedNames.map(({ name }) => name.length));
+  const sortKey = stableNumber(key) % 10_000;
+  return {
+    key,
+    latitude: orderedNames[0].displayLatitude,
+    longitude: orderedNames[0].displayLongitude,
+    names: orderedNames,
+    label: orderedNames.map(({ name }) => name).join("\n"),
+    minZoom: Math.min(15, 10 + (sortKey % 3) + (longestName > 34 ? 1 : 0)),
+    sortKey,
+  };
+};
+
 export function groupPlaceNameLabels(labels: PublicPlaceNameLabel[]) {
   const grouped = new Map<string, PublicPlaceNameLabel[]>();
 
@@ -36,27 +56,69 @@ export function groupPlaceNameLabels(labels: PublicPlaceNameLabel[]) {
   }
 
   return [...grouped.entries()]
-    .map(([key, names]): PlaceNameDisplayGroup => {
-      const orderedNames = names.toSorted((first, second) =>
-        first.id.localeCompare(second.id),
-      );
-      const longestName = Math.max(...orderedNames.map(({ name }) => name.length));
-      const sortKey = stableNumber(key) % 10_000;
-      return {
-        key,
-        latitude: orderedNames[0].displayLatitude,
-        longitude: orderedNames[0].displayLongitude,
-        names: orderedNames,
-        label: orderedNames.map(({ name }) => name).join("\n"),
-        minZoom: Math.min(15, 10 + (sortKey % 3) + (longestName > 34 ? 1 : 0)),
-        sortKey,
-      };
-    })
+    .map(([key, names]) => toDisplayGroup(key, names))
     .toSorted(
       (first, second) =>
         first.sortKey - second.sortKey || first.key.localeCompare(second.key),
     );
 }
+
+export const batchPlaceNameLabels = (
+  labels: readonly PublicPlaceNameLabel[],
+  nominalSize = 20,
+) => {
+  if (labels.length === 0) return [];
+
+  const safeSize = Math.max(1, Math.trunc(nominalSize));
+  const grouped = new Map<string, PublicPlaceNameLabel[]>();
+  for (const label of labels) {
+    const key = coordinateKey(label);
+    grouped.set(key, [...(grouped.get(key) ?? []), label]);
+  }
+
+  const batches: PlaceNameDisplayGroup[][] = [];
+  let batch: PlaceNameDisplayGroup[] = [];
+  let batchNameCount = 0;
+
+  for (const [key, names] of grouped) {
+    const group = toDisplayGroup(key, names);
+    if (group.names.length > safeSize) {
+      if (batch.length > 0) batches.push(batch);
+      batches.push([group]);
+      batch = [];
+      batchNameCount = 0;
+      continue;
+    }
+    batch.push(group);
+    batchNameCount += group.names.length;
+    if (batchNameCount >= safeSize) {
+      batches.push(batch);
+      batch = [];
+      batchNameCount = 0;
+    }
+  }
+
+  if (batch.length > 0) batches.push(batch);
+  return batches;
+};
+
+export const viewportDatasetSignature = (
+  labels: readonly PublicPlaceNameLabel[],
+) => labels.map(({ id }) => id).join("|");
+
+export const resolveViewportBatchIndex = ({
+  previousSignature,
+  nextSignature,
+  currentIndex,
+  batchCount,
+}: {
+  previousSignature: string;
+  nextSignature: string;
+  currentIndex: number;
+  batchCount: number;
+}) => previousSignature === nextSignature
+  ? Math.min(Math.max(currentIndex, 0), Math.max(0, batchCount - 1))
+  : 0;
 
 export function toPlaceNameGeoJson(groups: PlaceNameDisplayGroup[]) {
   return {

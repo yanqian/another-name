@@ -514,6 +514,87 @@
         "F018",
         "F024"
       ]
+    },
+    {
+      "id": "F026",
+      "title": "Load and remove 500 synthetic demo names",
+      "description": "Add a deterministic, demo-only, reversible 500-record dataset spanning absurd, plausible, and seeded-random fictional place names so the current artwork can be inspected under dense real-world-like conditions without changing product behavior.",
+      "acceptance": [
+        "An explicit project-owned load command fails closed outside APP_DATA_PROFILE=demo and idempotently adds exactly 500 extra fictional records with stable reserved IDs: 200 absurd, 200 plausible personal, and 100 seeded-random names, all within current validation limits and separate from the canonical eight-record demo seed.",
+        "The deterministic batch mixes short and long Unicode content, optional stories and dates, Exact and Approximate public display records, broad Singapore coverage, intentional dense clusters, nearby points, and co-located names while avoiding private homes, sensitive people, real allegations, external scraping, and any original-coordinate data.",
+        "A separate cleanup command fails closed outside demo mode, deletes only the 500 reserved batch IDs, preserves the canonical eight and unrelated rows, and the load/cleanup commands report counts plus an auditable UTC createdAt/publishedAt insertion window without relying on an unsafe open-ended timestamp deletion.",
+        "Unit and TEST_DATABASE_URL integration coverage proves the 200/200/100 composition, unique stable IDs, deterministic output, idempotent reload, demo-only guard, exactly-500 lifecycle, validation-safe values, required coordinate density/distribution, and preservation of non-batch rows; normal db:seed:demo and root ./init.sh remain lightweight and do not auto-load the batch.",
+        "With the batch explicitly loaded into the current demo database, captured desktop/mobile inspection covers the initial and dense-area map, names rail, selected reading, Explore, and detail paths; records visible counts, representative response/render timings and any truncation/decluttering observations; produces no runtime/console error; and full lint, typecheck, tests, build, root recovery, git diff validation, coding evidence, and independent cold Evaluator evidence pass without fixing unrelated UI/query behavior in this feature."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F002",
+        "F012",
+        "F024"
+      ]
+    },
+    {
+      "id": "F027",
+      "title": "Select dense viewport names without recency bias",
+      "description": "Replace pre-selection newest-first truncation with deterministic spatial selection over complete viewport candidates, preserve co-located names atomically, and disclose partial results without changing Explore chronology.",
+      "acceptance": [
+        "The map viewport path reads every published record in validated bounds through a dedicated neutral repository method before applying any budget; it contains no publishedAt/createdAt ordering, take, or other pre-selection truncation, while the separate Explore Newest path retains its chronological 40-row behavior.",
+        "A pure deterministic selector groups the same seven-decimal public display coordinates atomically, derives stable spatial buckets from bounds and the requested budget, and selects coordinate groups round-robin with only public coordinates and stable non-semantic IDs; repeated, shuffled, restarted, and timestamp-mutated inputs produce identical selected IDs and order with distributed occupied-bucket coverage.",
+        "The existing default 200 and accepted maximum 500 act as soft name budgets: selection stops after reaching the budget but includes every name in the final selected coordinate group, including a group larger than the budget; the API preserves items and adds total/returned/partial metadata, and the rail truthfully renders returned-of-total copy without changing label collision, reading, detail, nearby, or map controls.",
+        "Unit plus TEST_DATABASE_URL repository/route coverage uses at least 510 adversarial old/new records to prove no recency bias, deterministic spatial coverage, coordinate-group atomicity, bounds/limit edge handling, metadata and overshoot bounds, and unchanged Explore chronology; 10 warm 510-row viewport requests each complete under 1 second and a deterministic 5,000-record selector run completes under 250 ms on the recovery machine.",
+        "F026-backed desktop/mobile Playwright proves broad partial counts, a usable scrollable/selectable rail, narrowed or zoomed bounds exposing groups omitted at broad scale, unchanged detail/nearby behavior, and zero console/runtime errors; lint, type checking, all tests, production build, root recovery, git diff validation, coding evidence, and separate cold Evaluator evidence pass without a schema, dependency, PostGIS, pagination, collision-rule, public-deployment, or unrelated UI change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F004",
+        "F005",
+        "F024",
+        "F026"
+      ]
+    },
+    {
+      "id": "F028",
+      "title": "Browse viewport names in 20-name batches",
+      "description": "Replace long-scroll-only dense-name browsing with deterministic Previous/Next batches of 20 returned names, keeping co-located groups, map labels, and the right rail synchronized on desktop and mobile.",
+      "acceptance": [
+        "A pure deterministic presentation helper partitions every F027-returned name exactly once into nominal 20-name batches using returned order, never splits a seven-decimal co-located group, permits only atomic group overshoot, places a group larger than 20 in one batch, and passes 0/1/19/20/21/40/200 plus adversarial no-duplicate/no-omission tests.",
+        "The expanded right rail shows only the active batch's list rows plus a concise `Batch N of M · X of R shown` indicator while the stationary summary preserves F027 returned-of-total truth; only active-batch groups render map labels and can open reading, and reopening the list after reading preserves the active batch.",
+        "Visible semantic Previous batch and Next batch controls replace long scrolling as the primary navigation, disable at the first/last batch, reset the list to its top after activation, support pointer/touch/keyboard with visible focus and at least 44x44 CSS-pixel targets, and announce batch changes accessibly; the rail is a height-bounded column whose navigation footer cannot shrink or leave the viewport, and only the middle one-batch list may shrink and scroll for overflow.",
+        "A changed viewport dataset resets to Batch 1, an identical-ID refresh preserves the batch, Previous reverses Next without reshuffling, and changing batches never mutates F027 returned/total/partial metadata, server fairness, Explore Newest, detail/nearby behavior, collision rules, or persistence.",
+        "F026/F027-backed Playwright on desktop, 390x844 mobile, 390x503 short mobile, and 1024x560 short desktop proves current-batch rows and labels, duplicate-free Previous/Next traversal including the last remainder, reading/reopen behavior, and viewport reset; in both short-height cases geometry assertions prove both 44px controls and their non-shrinking footer are inside the initial viewport and above visible attribution without page/list scrolling, the middle list has constrained overflow, and footer position remains fixed after list scroll, batch change, and reading/reopen. Zoom/header clearance, zero console/runtime errors, lint, type checking, all tests, build, root recovery, git diff validation, renewed coding evidence, and a new separate cold Evaluator decision pass without server pagination, a budget change, swipe-only navigation, dependency, schema, or unrelated UI change."
+      ],
+      "passes": true,
+      "status": "done",
+      "attempts": 1,
+      "last_error": "",
+      "priority": "P0",
+      "depends_on": [
+        "F024",
+        "F026",
+        "F027"
+      ],
+      "human_acceptance": {
+        "status": "rejected",
+        "history": [
+          {
+            "at": "2026-08-12T15:23:21.539233+00:00",
+            "result": "fail",
+            "classification": "current_feature",
+            "feedback": "In the owner's supplied short-height screenshot, the F028 rail shows Batch 1 of 10 but neither Previous nor Next is visible because the 20-row list pushes navigation below the visible panel; the promised fixed visible controls are not met."
+          }
+        ],
+        "last_feedback": "In the owner's supplied short-height screenshot, the F028 rail shows Batch 1 of 10 but neither Previous nor Next is visible because the 20-row list pushes navigation below the visible panel; the promised fixed visible controls are not met.",
+        "last_recorded_at": "2026-08-12T15:23:21.539233+00:00",
+        "reopen_pending": true
+      }
     }
   ]
 }

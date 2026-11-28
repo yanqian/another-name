@@ -166,7 +166,7 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   const railDetails = page.locator(".names-in-view");
   const stationarySummaryBox = await railDetails.locator("summary").boundingBox();
   await railDetails.locator("summary").click();
-  const listScroller = railDetails.locator(":scope > div");
+  const listScroller = railDetails.locator(".names-batch-list");
   await expect(listScroller).toHaveCSS("overflow-y", "auto");
   const longNameButton = railDetails.getByRole("button", { name: /deliberately long community name/ });
   const longNameWrap = await longNameButton.evaluate((element) => ({
@@ -177,10 +177,10 @@ test("seeded map, text fallback, Random exploration, and mobile viewport remain 
   }));
   expect(longNameWrap.scrollWidth).toBeLessThanOrEqual(longNameWrap.clientWidth + 1);
   expect(longNameWrap.height).toBeGreaterThan(longNameWrap.lineHeight);
-  await railDetails.locator(":scope > div button").first().click();
+  await railDetails.locator(".names-batch-list > button").first().click();
   await expect(railDetails).not.toHaveAttribute("open", "");
   await expect(page.locator(".name-reading")).toBeVisible();
-  await expect(railDetails.locator(":scope > div")).not.toBeVisible();
+  await expect(railDetails.locator(".names-batch-list")).not.toBeVisible();
   const [selectedSummaryBox, readingBox, readingAttributionBox] = await Promise.all([
     railDetails.locator("summary").boundingBox(),
     page.locator(".name-reading").boundingBox(),

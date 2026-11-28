@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import type { PublicPlaceNameLabel } from "@/application/place-names/public-contracts";
 import {
+  batchPlaceNameLabels,
   declutterProjectedGroups,
   groupPlaceNameLabels,
+  resolveViewportBatchIndex,
   TEST_MAP_STYLE,
   toPlaceNameGeoJson,
+  viewportDatasetSignature,
 } from "@/components/map/place-name-display";
 import {
   canUseMapTilerSatellite,
@@ -114,6 +117,80 @@ describe("place-name map display data", () => {
     expect(groupPlaceNameLabels(labels.toReversed())).toEqual(
       groupPlaceNameLabels(labels),
     );
+  });
+
+  it.each([0, 1, 19, 20, 21, 40, 200])(
+    "partitions %i returned names exactly once into nominal 20-name batches",
+    (count) => {
+      const labels = Array.from({ length: count }, (_, index) =>
+        label(`id-${String(index).padStart(3, "0")}`, `Name ${index}`, 1.2 + index / 10_000, 103.8),
+      );
+      const batches = batchPlaceNameLabels(labels);
+      const ids = batches.flatMap((batch) =>
+        batch.flatMap((group) => group.names.map(({ id }) => id)),
+      );
+
+      expect(ids).toEqual(labels.map(({ id }) => id));
+      expect(new Set(ids).size).toBe(count);
+      expect(batches.slice(0, -1).every((batch) =>
+        batch.flatMap((group) => group.names).length === 20)).toBe(true);
+    },
+  );
+
+  it("keeps separated co-located names atomic with bounded overshoot", () => {
+    const labels = Array.from({ length: 25 }, (_, index) =>
+      label(`unique-${index}`, `Unique ${index}`, 1.2 + index / 1_000, 103.8),
+    );
+    labels.splice(19, 0,
+      label("held-b", "Held B", 1.35555554, 103.85555554),
+      label("held-a", "Held A", 1.35555554, 103.85555554),
+    );
+    const batches = batchPlaceNameLabels(labels);
+    const firstIds = batches[0].flatMap((group) => group.names.map(({ id }) => id));
+    const allIds = batches.flatMap((batch) =>
+      batch.flatMap((group) => group.names.map(({ id }) => id)),
+    );
+
+    expect(firstIds).toHaveLength(21);
+    expect(firstIds.slice(-2)).toEqual(["held-a", "held-b"]);
+    expect(new Set(allIds)).toEqual(new Set(labels.map(({ id }) => id)));
+
+    const giant = Array.from({ length: 21 }, (_, index) =>
+      label(`giant-${index}`, `Giant ${index}`, 1.4, 103.9),
+    );
+    const giantBatches = batchPlaceNameLabels([
+      label("before", "Before", 1.1, 103.7),
+      ...giant,
+      label("after", "After", 1.5, 104),
+    ]);
+    expect(giantBatches.map((batch) => batch.flatMap((group) => group.names).length))
+      .toEqual([1, 21, 1]);
+  });
+
+  it("preserves an available batch only for an identical ordered-ID refresh", () => {
+    const labels = Array.from({ length: 40 }, (_, index) =>
+      label(`id-${index}`, `Name ${index}`, 1.2 + index / 1_000, 103.8),
+    );
+    const signature = viewportDatasetSignature(labels);
+
+    expect(resolveViewportBatchIndex({
+      previousSignature: signature,
+      nextSignature: signature,
+      currentIndex: 1,
+      batchCount: 2,
+    })).toBe(1);
+    expect(resolveViewportBatchIndex({
+      previousSignature: signature,
+      nextSignature: viewportDatasetSignature(labels.slice(1)),
+      currentIndex: 1,
+      batchCount: 2,
+    })).toBe(0);
+    expect(resolveViewportBatchIndex({
+      previousSignature: signature,
+      nextSignature: signature,
+      currentIndex: 9,
+      batchCount: 2,
+    })).toBe(1);
   });
 
   it("defers long labels without truncating them", () => {
@@ -253,6 +330,19 @@ describe("PlaceNameMap component contract", () => {
     expect(styles).toContain("white-space: nowrap");
     expect(styles).toContain("overflow-wrap: anywhere");
     expect(styles).toContain("overflow: auto");
+  });
+
+  it("uses fixed semantic batch controls as the primary dense-list navigation", () => {
+    expect(source).toContain("batchPlaceNameLabels(payload.items)");
+    expect(source).toContain("Previous batch");
+    expect(source).toContain("Next batch");
+    expect(source).toContain('aria-label="Browse name batches"');
+    expect(source).toContain('aria-live="polite"');
+    expect(source).toContain("showBatch(activeBatchIndex - 1, true)");
+    expect(source).toContain("showBatch(activeBatchIndex + 1, true)");
+    expect(styles).toContain(".names-batch-navigation");
+    expect(styles).toContain("grid-template-columns: 1fr 1fr");
+    expect(styles).toContain("min-height: 44px");
   });
 
   it("places zoom beneath the responsive upper-right navigation", () => {
