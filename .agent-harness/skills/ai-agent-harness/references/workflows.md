@@ -16,11 +16,13 @@ Use when the target project lacks harness files or the user asks to install, ado
 6. Do not use `--force` unless the user explicitly approved overwriting conflicts.
 7. After initialization, repair, or upgrade, run `<project>/init.sh` if present.
 
-`new` and `adopt` reset project feature state to an empty `feature_list.json` and fresh `progress.md`. `repair` preserves existing project state and restores missing files. `upgrade` preserves project-owned state while updating harness-owned static files, installed runtime files, prompts, docs, template metadata, and the installation manifest.
+`new` and `adopt` scaffold only missing project state: a structured project `SPEC.md` referencing shared rules, an empty `feature_list.json`, and fresh `progress.md`. Existing project state is preserved, including on repeated calls and with `--force`. Template product requirements and run history are not imported. `repair` preserves existing project state and restores missing state from fresh scaffolds. `upgrade` leaves missing state for explicit repair. `upgrade` preserves project-owned state while updating harness-owned static files, installed runtime files, prompts, docs, template metadata, and the installation manifest.
 
 Installed projects record `.agent-harness/manifest.json`. The template records `.agent-harness-template.json`. Use `check` before repair or upgrade decisions: it reports installed layout, installed version, template version, missing files, merge-sensitive conflicts, harness-owned drift, project-owned state changes, semantic validity, runnable status, and next action guidance.
 
 In hidden layout, root `AGENTS.md` and root `init.sh` are project merge-sensitive entry points. Do not overwrite them during upgrade unless the user explicitly approves `--force`, especially after a minspec has turned root `./init.sh` into the project recovery contract. The project-local `.agent-harness/` runtime files are harness-owned and should be updated by `upgrade`.
+
+Hidden-layout provider children should use `cwd: ".."` relative to `.agent-harness/agent-provider.json`. The adapter uses the same resolved project-root workspace for runtime preflight and real execution. Do not combine this with provider-specific directory flags. Rendered role prompts map logical harness paths to `.agent-harness/` and must ignore stale same-named root workflow files.
 
 `hidden` layout is the default for user projects: root keeps thin `AGENTS.md` and `init.sh` entry points while the harness body lives under `.agent-harness/`. `visible` layout is for harness development and direct template inspection.
 
@@ -36,12 +38,18 @@ Human Eval is optional and may be deferred until several Features are complete. 
 
 Classify every result explicitly. `current_feature` means the original Feature promise is still unmet: reopen that same Feature and continue its lifecycle, preserving attempts, history, and unknown fields. `new_requirement` means independent new value: leave the original Feature complete and create a Planning Agent handoff. Planning must perform SPEC normalization in `SPEC.md` and decompose the request before appending a new Feature. Human Eval evidence does not replace the automatic Evaluator `EVAL_PASS: Fxxx` evidence.
 
+## Project SPEC handoff
+
+When the canonical `feature_list.json` is empty, start at F001. Otherwise allocate after the largest existing project feature ID. Never derive numbering from template SPEC, Harness documentation, examples, or another repository. Preserve all existing IDs, state, and evidence.
+
+The template repository retains its own SPEC and feature history. Installed project SPEC reuses the normalization structure and links to AGENTS.md, docs/, and QUALITY.md, then describes only the target product. Preserve existing source documents as planning inputs; do not replace an existing project SPEC automatically. Legacy contaminated projects require a separate reviewed migration, not renumbering during upgrade.
+
 ## Plan Requirement
 
 Use when the user describes new work before implementation.
 
 1. Follow the repository startup protocol.
-2. Read `AGENTS.md`, `SPEC.md`, `feature_list.json`, and `progress.md`.
+2. Read `AGENTS.md`, `SPEC.md`, `feature_list.json`, and `progress.md`. For direct prompt use, render the Planning role with `python3 orchestrator.py --render-prompt plan` so hidden-layout paths resolve under `.agent-harness/`.
 3. Use `docs/spec-normalization.md` to append a normalized SPEC entry with goal, included scope, excluded scope, core flows, constraints, ambiguities or assumptions, required capabilities, implementation paths, and verification surface.
 4. Reject vague requirements instead of turning them directly into feature entries; ask for clarification, record assumptions, or create capability, blocker, or follow-up work when needed.
 5. Use `docs/feature-decomposition.md` to split broad requirements into independently verifiable feature entries.

@@ -91,12 +91,12 @@ class SkillInitializerHarnessTests(unittest.TestCase):
             self.assertIn("layout=hidden", result.stdout)
             self.assertIn("state_valid=true", result.stdout)
             self.assertIn("runnable_harness=true", result.stdout)
-            self.assertIn("state_reset=.agent-harness/feature_list.json,.agent-harness/progress.md", result.stdout)
+            self.assertIn("state_reset=.agent-harness/feature_list.json,.agent-harness/progress.md,.agent-harness/SPEC.md", result.stdout)
 
             data = json.loads((project / ".agent-harness" / "feature_list.json").read_text())
             self.assertEqual(data, {"features": []})
             manifest = json.loads((project / ".agent-harness" / "manifest.json").read_text())
-            self.assertEqual(manifest["template_version"], "0.3.8")
+            self.assertEqual(manifest["template_version"], "0.3.9")
             self.assertEqual(manifest["layout"], "hidden")
             self.assertIn("category", manifest["files"][".agent-harness/scripts/validate-state.py"])
             self.assertTrue((project / "AGENTS.md").exists())
@@ -132,8 +132,8 @@ class SkillInitializerHarnessTests(unittest.TestCase):
             check = run_initializer(project, "check")
             self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
             self.assertIn("layout=hidden", check.stdout)
-            self.assertIn("template_version=0.3.8", check.stdout)
-            self.assertIn("installed_version=0.3.8", check.stdout)
+            self.assertIn("template_version=0.3.9", check.stdout)
+            self.assertIn("installed_version=0.3.9", check.stdout)
             self.assertIn("state_valid=true", check.stdout)
             self.assertIn("runnable_harness=true", check.stdout)
             self.assertIn("project_state_changed=", check.stdout)
@@ -177,7 +177,7 @@ class SkillInitializerHarnessTests(unittest.TestCase):
             result = run_initializer(project, "new", "--layout", "visible")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("layout=visible", result.stdout)
-            self.assertIn("state_reset=feature_list.json,progress.md", result.stdout)
+            self.assertIn("state_reset=feature_list.json,progress.md,SPEC.md", result.stdout)
             self.assertTrue((project / "feature_list.json").exists())
             self.assertTrue((project / "scripts" / "init.sh").exists())
             self.assertTrue((project / "prompts" / "work.md").exists())
@@ -310,7 +310,7 @@ class SkillInitializerHarnessTests(unittest.TestCase):
             self.assertEqual((project / "init.sh").read_text(), custom_init)
             self.assertFalse((project / ".agent-harness" / "skills" / "ai-agent-harness" / "assets").exists())
             upgraded_manifest = json.loads(manifest_path.read_text())
-            self.assertEqual(upgraded_manifest["template_version"], "0.3.8")
+            self.assertEqual(upgraded_manifest["template_version"], "0.3.9")
             self.assertEqual(upgraded_manifest["mode"], "upgrade")
             contracts = run_installed_contract_tests(project)
             self.assertEqual(contracts.returncode, 0, contracts.stdout + contracts.stderr)
@@ -332,7 +332,7 @@ class SkillInitializerHarnessTests(unittest.TestCase):
             self.assertEqual(check.returncode, 1)
             for phrase in [
                 "mode=check",
-                "template_version=0.3.8",
+                "template_version=0.3.9",
                 "installed_version=0.0.0",
                 "state_valid=false",
                 "runnable_harness=false",

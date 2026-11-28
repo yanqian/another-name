@@ -1,4 +1,5 @@
 .agent-harness/agent-provider.json
+.DS_Store
 
 node_modules/
 .next/

@@ -80,4 +80,3 @@ describeIsolated("synthetic demo database lifecycle", () => {
     expect(await client.placeName.findUnique({ where: { id: UNRELATED_ID } })).not.toBeNull();
   });
 });
-
